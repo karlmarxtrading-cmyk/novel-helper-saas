@@ -25,9 +25,9 @@
     <h2 id="demo-h">{{ __('Contoh statis (bukan editor)') }}</h2>
     <p class="muted">{{ __('Cuplikan tampilan mode Baca untuk ilustrasi. Ini gambar statis, bukan aplikasi.') }}</p>
     <div class="demo-page" aria-hidden="true">
-        <p class="demo-ch">Bab 1 · Hujan Pertama</p>
-        <p>Hujan turun tanpa permisi di atas atap seng, dan Laras tahu malam itu ia harus memilih…</p>
-        <p class="demo-ch">Bab 2 · Surat yang Tertunda</p>
+        <p class="demo-ch">{{ __('Bab 1 · Hujan Pertama') }}</p>
+        <p>{{ __('Hujan turun tanpa permisi di atas atap seng, dan Laras tahu malam itu ia harus memilih…') }}</p>
+        <p class="demo-ch">{{ __('Bab 2 · Surat yang Tertunda') }}</p>
     </div>
 </section>
 @endsection

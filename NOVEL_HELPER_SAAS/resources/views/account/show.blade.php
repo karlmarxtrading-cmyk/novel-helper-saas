@@ -3,7 +3,7 @@
 @section('content')
 <h1>{{ __('Akun saya') }}</h1>
 @unless($user->hasVerifiedEmail())
-    <div class="notice warn" role="status">{{ __('Email belum terverifikasi. Anda tetap dapat memakai dashboard; verifikasi diperlukan untuk membuat order.') }}
+    <div class="notice warn" role="status">{{ __($stagingPreview ? 'Email Anda belum terverifikasi.' : 'Email belum terverifikasi. Anda tetap dapat memakai dashboard; verifikasi diperlukan untuk membuat order.') }}
         <form method="POST" action="{{ route('verification.send') }}" class="inline">@csrf<button type="submit" class="linklike">{{ __('Kirim ulang tautan') }}</button></form>
     </div>
 @endunless

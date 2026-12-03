@@ -69,7 +69,8 @@ class BillingTest extends TestCase
                     ->assertSee('06-0323-0820265-00')->assertDontSee('name="method"', false);
             }
             $this->get('/support?lang='.$lang)->assertOk()->assertSee('href="https://wa.me/628978197222"', false)
-                ->assertSee('href="https://wa.me/64223079076"', false);
+                ->assertSee('href="https://wa.me/64223079076"', false)
+                ->assertSee($lang === 'en' ? 'Where is my manuscript stored?' : 'Di mana naskah saya disimpan?');
         }
 
         $csrf = str_repeat('c', 40);
