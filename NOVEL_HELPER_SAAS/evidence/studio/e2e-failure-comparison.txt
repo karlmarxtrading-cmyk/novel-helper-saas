@@ -1,0 +1,24 @@
+# Studio E2E failure-set comparison by test name (generated 2026-12-03T14:35:05Z)
+Baseline = unchanged Novel Helper 3.1.0 source on this Windows machine; SaaS = final build.
+baseline failures: 14; SaaS failures: 13
+
+## Failing only with SaaS changes (regressions)
+(none above = no regression)
+
+## Failing only in baseline
+e2e\persistence.spec.ts › the rest of the local-first workflow › definition of done: write, restructure, force-close without exporting, reopen — everything is back
+
+## Failing in both (same environment failures: Playwright 'Target page, context or browser has been closed' / OPFS real file-handle tests on Windows)
+e2e\acceptance.spec.ts › acceptance · stand-in manuscript (generated) › direct save writes back through a real file handle, and the link survives a reload
+e2e\persistence.spec.ts › persistence acceptance › TEST 10 · all manuscript operations → zero manuscript network requests
+e2e\persistence.spec.ts › persistence acceptance › TEST 11 · untouched Markdown opened and saved is byte-identical — also after a reload
+e2e\persistence.spec.ts › persistence acceptance › TEST 2 · open Markdown → edit → no external save → reload → the local version is there
+e2e\persistence.spec.ts › persistence acceptance › TEST 3 · open → edit → external save → reload → local and external are synced
+e2e\persistence.spec.ts › persistence acceptance › TEST 4 · edit → the tab crashes → reopen → recovered, with a clear choice
+e2e\persistence.spec.ts › persistence acceptance › TEST 4b · "Discard recovery" and "Open original file" both keep the recovered text in history
+e2e\persistence.spec.ts › persistence acceptance › TEST 9 · the external file changes outside the app → conflict detected → no silent overwrite
+e2e\persistence.spec.ts › persistence acceptance › TEST 9b · only the file changed → Load External is one click, and the old local text is kept
+e2e\persistence.spec.ts › the rest of the local-first workflow › reopening the same file with newer local work asks which version to use
+e2e\release.spec.ts › PWA launch consumer handles an actual file handle and a revoked read without replacing the draft
+e2e\release.spec.ts › a failed optional Notes import leaves the editor usable and retry opens the panel
+e2e\release.spec.ts › live language change keeps the same editor, selection, undo, file and notes

@@ -1,0 +1,44 @@
+{
+  "product": "Novel Helper SaaS",
+  "branch": "saas/laravel-cloud",
+  "commit": "e82ca1c741a835efed6ba79552003b8d9cc0c714",
+  "baseline_tag": "baseline-3.1.0",
+  "created_utc": "2026-12-03T16:08:58Z",
+  "inputs": {
+    "NOVEL_HELPER_3.1.0_FINAL_PRODUCTION_READY.zip": "d7f06ad409938e2af353802a16c0b26a7d2bec38bb030187f0bf15c95de5305a",
+    "REFERENSI/dynanca_saas_v1_1.md": "77377535fb41a47a1a4572b8b71b109f5422f186419939a241f8a03798805930"
+  },
+  "studio_build": {
+    "version": "3.1.0-6470911c190a",
+    "files": 14,
+    "precached": 13
+  },
+  "tests": {
+    "phpunit": "60/60 PASS (SQLite)",
+    "browser_journey": "8/8 PASS",
+    "studio_unit": "288 PASS, 1 skipped",
+    "studio_e2e": "44 PASS, 13 FAIL (the same 13 fail on the unchanged baseline: environment)",
+    "mysql": "BLOCKED locally; CI workflow prepared, NOT_RUN"
+  },
+  "matrix": {
+    "PASS": 42,
+    "BLOCKED": 1,
+    "NOT_RUN": 3
+  },
+  "status": {
+    "CODE_READY": true,
+    "ARTIFACT_READY": true,
+    "STAGING_VERIFIED": "NOT_RUN",
+    "PAID_LAUNCH_READY": "HOLD"
+  },
+  "open_decisions": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06"
+  ],
+  "payments_enabled_default": false,
+  "secrets_included": false
+}

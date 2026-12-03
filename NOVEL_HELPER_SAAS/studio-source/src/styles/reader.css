@@ -1,0 +1,499 @@
+/*
+ * The reading surface. Everything here serves long-form prose: a measured
+ * column, generous leading, and typographic detail borrowed from book design
+ * rather than from documentation sites.
+ */
+.pane-reader {
+  --reader-font: var(--font-serif);
+  background: var(--canvas);
+}
+.pane-reader.reader-font-sans {
+  --reader-font: var(--font-read-sans);
+}
+.reader {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.reader-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable both-edges;
+  overscroll-behavior: contain;
+}
+.reader-scroll:focus-visible {
+  outline: none;
+}
+
+.reader-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  height: 2px;
+  pointer-events: none;
+}
+.reader-progress div {
+  height: 100%;
+  background: var(--accent);
+  opacity: 0.7;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.reader-sticky {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 12px;
+  height: 36px;
+  padding: 10px 24px 0;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--canvas);
+  border-bottom: 1px solid var(--border);
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition:
+    opacity var(--calm) var(--ease),
+    transform var(--calm) var(--ease);
+}
+.reader-sticky.is-visible {
+  opacity: 1;
+  transform: none;
+}
+.reader-sticky-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.reader-sticky-section {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reader-sticky-section::before {
+  content: '·';
+  margin-right: 12px;
+  color: var(--faint);
+}
+
+.findbar {
+  position: absolute;
+  top: 10px;
+  right: 22px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--elevated);
+  box-shadow: var(--shadow);
+  color: var(--muted);
+  animation: pop-in 110ms var(--ease);
+}
+.findbar input {
+  width: 190px;
+  height: 26px;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+}
+.findbar-count {
+  min-width: 62px;
+  padding: 0 4px;
+  text-align: right;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Prose ─────────────────────────────────────────────────────────────── */
+.prose {
+  max-width: calc(var(--reader-measure, 68ch) + 56px);
+  margin: 0 auto;
+  padding: clamp(48px, 10vh, 104px) 28px 32vh;
+  font-family: var(--reader-font);
+  font-size: var(--reader-size, 19px);
+  line-height: var(--reader-leading, 1.72);
+  color: var(--text);
+  font-kerning: normal;
+  font-feature-settings: 'kern', 'liga';
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  hanging-punctuation: first;
+  overflow-wrap: break-word;
+  animation: prose-in 220ms ease-out;
+}
+@keyframes prose-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.reader-preview .prose {
+  padding: 36px 26px 45vh;
+  font-size: calc(var(--reader-size, 19px) * 0.92);
+  animation: none;
+}
+
+.opener {
+  margin: 0 0 2.6em;
+  text-align: center;
+}
+.opener-eyebrow {
+  margin: 0 0 0.9em;
+  font: 600 0.62em/1.4 var(--font-ui);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.opener-title {
+  margin: 0;
+  font: 500 2em/1.18 var(--reader-font);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.opener-title.is-caps {
+  font-size: 1.5em;
+  line-height: 1.3;
+  letter-spacing: 0.075em;
+}
+.opener-rule {
+  width: 2.4em;
+  height: 1px;
+  margin: 1.5em auto 0;
+  background: var(--border-strong);
+}
+
+.prose p {
+  margin: 0 0 0.92em;
+  text-wrap: pretty;
+  hyphens: manual;
+}
+.prose .md-chunk > :first-child {
+  margin-top: 0;
+}
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+  font-family: var(--reader-font);
+  color: var(--text);
+  text-wrap: balance;
+  scroll-margin-top: 76px;
+}
+.prose h1 {
+  margin: 0.4em 0 0.6em;
+  font-size: 2.1em;
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: -0.015em;
+  text-align: center;
+}
+.prose h2 {
+  margin: 2.2em 0 0.8em;
+  font-size: 1.42em;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.prose h3 {
+  margin: 2.5em 0 1em;
+  font-size: 0.82em;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.13em;
+  color: var(--text-2);
+}
+.prose h4,
+.prose h5,
+.prose h6 {
+  margin: 2em 0 0.7em;
+  font-size: 1em;
+  font-weight: 600;
+  font-style: italic;
+}
+.prose strong {
+  font-weight: 650;
+}
+.prose em {
+  font-style: italic;
+}
+.prose del {
+  color: var(--muted);
+}
+.prose blockquote {
+  margin: 1.5em 0;
+  padding: 0.1em 0 0.1em 1.25em;
+  border-left: 2px solid var(--border-strong);
+  color: var(--text-2);
+  font-style: italic;
+}
+.prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+.prose blockquote em {
+  font-style: normal;
+}
+.prose hr {
+  height: auto;
+  margin: 2.3em 0;
+  border: 0;
+  text-align: center;
+  color: var(--muted);
+  line-height: 1;
+}
+.prose hr::after {
+  content: '•\2003•\2003•';
+  font-size: 0.62em;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+}
+.prose ul,
+.prose ol {
+  margin: 0 0 0.92em;
+  padding-left: 1.5em;
+}
+.prose li {
+  margin: 0.2em 0;
+}
+.prose li > p {
+  margin-bottom: 0.4em;
+}
+.prose li::marker {
+  color: var(--muted);
+}
+.prose input[type='checkbox'] {
+  margin-right: 0.5em;
+  accent-color: var(--accent);
+}
+.prose a {
+  color: var(--accent);
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+.prose code {
+  padding: 0.08em 0.36em;
+  border-radius: 4px;
+  background: var(--sunken);
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  font-variant-numeric: normal;
+  font-style: normal;
+  /* Formula-safe: symbols and operators are never substituted or broken. */
+  font-feature-settings: 'liga' 0, 'calt' 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.prose pre {
+  margin: 1.4em 0;
+  padding: 0.9em 1.1em;
+  border-radius: var(--radius);
+  background: var(--sunken);
+  overflow-x: auto;
+  line-height: 1.55;
+  tab-size: 4;
+}
+.prose pre code {
+  padding: 0;
+  background: none;
+  font-size: 0.76em;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+.md-table-wrap {
+  margin: 1.5em 0;
+  overflow-x: auto;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 0.78em/1.5 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.prose th,
+.prose td {
+  padding: 0.5em 0.8em;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.prose th {
+  font-weight: 600;
+  border-bottom-color: var(--border-strong);
+}
+.prose sup {
+  font-size: 0.7em;
+  line-height: 0;
+}
+.md-image {
+  display: inline-block;
+  padding: 0.1em 0.6em;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  font: italic 0.8em/1.6 var(--font-ui);
+  color: var(--muted);
+}
+.md-image::before {
+  content: 'Image: ';
+  font-style: normal;
+}
+.md-inert-link {
+  color: var(--text-2);
+}
+.prose-empty {
+  text-align: center;
+  font-style: italic;
+  color: var(--muted);
+}
+
+/* Jump target feedback: a brief wash, then nothing. */
+.prose .is-flash {
+  animation: flash 1.4s ease-out;
+}
+@keyframes flash {
+  0%,
+  25% {
+    background: var(--mark);
+    box-shadow: 0 0 0 6px var(--mark);
+    border-radius: 2px;
+  }
+  100% {
+    background: transparent;
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+::highlight(nh-find) {
+  background-color: var(--mark);
+  color: inherit;
+}
+::highlight(nh-find-current) {
+  background-color: var(--mark-current);
+  color: var(--on-mark-current);
+}
+
+/* ── End of chapter ────────────────────────────────────────────────────── */
+.chapter-end {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 4.5em;
+  padding-top: 1.6em;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-ui);
+}
+.chapter-end-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  text-align: left;
+  transition: background var(--fast);
+}
+.chapter-end-link.is-next {
+  text-align: right;
+  align-items: flex-end;
+}
+.chapter-end-link:hover {
+  background: var(--hover);
+}
+.chapter-end-dir {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.chapter-end-name {
+  max-width: 100%;
+  font: 500 15px/1.35 var(--reader-font);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.chapter-end-link:hover .chapter-end-name {
+  color: var(--accent);
+}
+
+.workspace.is-focus .prose {
+  padding-top: clamp(72px, 14vh, 140px);
+}
+
+@media (max-width: 640px) {
+  .prose {
+    padding: 40px 20px 30vh;
+    font-size: min(var(--reader-size, 19px), 18px);
+  }
+  .reader-scroll {
+    scrollbar-gutter: auto;
+  }
+  .findbar {
+    left: 8px;
+    right: 8px;
+  }
+  .findbar input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .chapter-end {
+    grid-template-columns: 1fr;
+  }
+  .chapter-end-link.is-next {
+    text-align: left;
+    align-items: flex-start;
+  }
+}
+
+@media print {
+  body {
+    overflow: visible;
+  }
+  .topbar,
+  .statusbar,
+  .side,
+  .resizer,
+  .pane-editor,
+  .split-divider,
+  .reader-sticky,
+  .reader-progress,
+  .chapter-end,
+  .toasts {
+    display: none !important;
+  }
+  .workspace,
+  .workspace-body,
+  .center,
+  .reader,
+  .reader-scroll {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+}

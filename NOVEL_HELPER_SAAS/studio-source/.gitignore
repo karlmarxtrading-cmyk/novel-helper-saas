@@ -1,0 +1,16 @@
+node_modules
+dist
+*.local
+.DS_Store
+coverage
+test-results
+playwright-report
+# The real acceptance manuscript is yours; keep it out of version control unless you want it there.
+tests/fixtures/*.md
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example

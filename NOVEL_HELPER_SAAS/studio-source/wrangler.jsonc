@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "novel-helper",
+  "compatibility_date": "2026-08-20",
+  // A private writing tool: no request logging or tracing is collected by the
+  // host. (The app has no server code anyway — these are static files.)
+  "observability": {
+    "enabled": false
+  },
+  // `wrangler deploy` builds the site itself, so one command is a complete
+  // deploy — locally, and in Cloudflare's Git builds with an empty build command.
+  "build": {
+    "command": "npm run build"
+  },
+  // Static files only: there is no Worker script. The app is one page at "/",
+  // so any other address gets dist/404.html rather than a half-loaded app.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

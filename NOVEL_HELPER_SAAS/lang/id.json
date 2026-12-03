@@ -1,0 +1,15 @@
+{
+ "status.awaiting_transfer": "menunggu transfer",
+ "status.pending_verification": "menunggu verifikasi dana",
+ "status.clarification": "perlu klarifikasi",
+ "status.approved": "disetujui",
+ "status.rejected": "ditolak",
+ "status.cancelled": "dibatalkan",
+ "blocker.payments_disabled": "PAYMENTS_ENABLED=false (pembayaran nyata belum diaktifkan)",
+ "blocker.no_payment_profile": "Profil pembayaran belum dipilih",
+ "blocker.duration_not_decided": "Durasi Premium belum ditetapkan Owner (D01)",
+ "blocker.plan_version_unset": "Versi paket belum ditetapkan",
+ "blocker.synthetic_profile_in_production": "Profil sintetis tidak boleh di production",
+ "blocker.owner_approval_missing": "Persetujuan tertulis Owner belum dicatat (PAYMENTS_OWNER_APPROVAL_REF)",
+ "blocker.policy_version_unset": "Versi kebijakan refund/biaya/pajak belum ditetapkan (D03)"
+}

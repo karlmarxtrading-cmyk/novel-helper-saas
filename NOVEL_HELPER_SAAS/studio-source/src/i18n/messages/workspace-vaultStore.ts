@@ -1,0 +1,28 @@
+import { createMessages } from '../index'
+
+export const uiText = createMessages({
+  "saveToFile": ["Save to file", "Simpan ke berkas"],
+  "downloadACopy": ["Download a copy", "Unduh salinan"],
+  "localStorageIsNowProtected": ["Local storage is now protected", "Penyimpanan lokal kini terlindungi"],
+  "theBrowserWillNotClearItToFree": ["The browser will not clear it to free up space.", "Browser telah memberikan perlindungan terhadap pembersihan otomatis."],
+  "theBrowserDidNotGrantProtection": ["The browser did not grant protection", "Browser belum memberikan perlindungan"],
+  "everythingWorksTheSameKeepAMarkdownFile": ["Everything works the same. Keep a Markdown file or a backup as well.", "Anda tetap dapat menulis. Simpan juga berkas Markdown atau cadangan."],
+  "autosave": ["Autosave", "Simpan otomatis"],
+  "nothingWasReplaced": ["Nothing was replaced", "Tidak ada teks yang diganti"],
+  "theCurrentVersionCouldNotBeStoredIn": ["The current version could not be stored in Revision History first, so it was left exactly as it is.", "Versi saat ini tidak dapat direkam dalam Riwayat Revisi sehingga tetap utuh."],
+  "manualSnapshot": ["Manual snapshot", "Versi manual"],
+  "nothingHasChangedSinceTheLastSnapshot": ["Nothing has changed since the last snapshot", "Belum ada perubahan sejak versi terakhir direkam"],
+  "snapshotSaved": ["Snapshot saved", "Versi tersimpan"],
+  "words": ["{0} · {1} words", "{0} · {1} kata"],
+  "thatSnapshotIsNoLongerAvailable": ["That snapshot is no longer available", "Versi ini sudah tidak tersedia"],
+  "restoredTheVersionFrom": ["Restored the version from {0}", "Versi dari {0} dipulihkan"],
+  "theVersionYouHadIsKeptInRevision": ["The version you had is kept in Revision History.", "Versi sebelumnya tetap tersedia dalam Riwayat Revisi."],
+  "undo": ["Undo", "Urungkan"],
+  "manuscript": ["manuscript", "naskah"],
+  "copyDownloaded": ["Copy downloaded", "Salinan diunduh"],
+  "lookInYourBrowserSDownloadsFolder": ["Look in your browser’s downloads folder.", "Lihat folder unduhan browser."],
+  "theDownloadCouldNotBeStarted": ["The download could not be started", "Unduhan tidak dapat dimulai"],
+  "notesCouldNotBeLoadedReopenTheProject": ["Notes could not be loaded. Reopen the project to retry.", "Catatan gagal dimuat. Buka kembali proyek untuk mencoba lagi."],
+  "noteDeleted": ["Note deleted", "Catatan dihapus"],
+  "beforeRestoring": ["Before restoring {0}", "Sebelum memulihkan versi {0}"],
+})

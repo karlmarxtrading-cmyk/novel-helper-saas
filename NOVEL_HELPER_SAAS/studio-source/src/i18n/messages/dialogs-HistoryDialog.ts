@@ -1,0 +1,25 @@
+import { createMessages } from '../index'
+
+export const uiText = createMessages({
+  "characters": ["{0} characters", "{0} karakter"],
+  "kCharacters": ["{0}k characters", "{0} rb karakter"],
+  "sameAsNow": ["same as now", "sama dengan sekarang"],
+  "vsNow": ["{0}{1} vs. now", "{0}{1} dibanding sekarang"],
+  "revisionHistory": ["Revision history", "Riwayat revisi"],
+  "readingHistory": ["Reading history…", "Membaca riwayat…"],
+  "noSnapshotsYetNovelHelperTakesOneEvery": ["No snapshots yet. Novel Helper takes one every few minutes while you write, and before every change that removes or rearranges text.", "Belum ada versi tersimpan. Saat Anda menulis, Novel Helper merekam versi setiap beberapa menit dan sebelum perubahan yang menghapus atau menyusun ulang teks."],
+  "snapshotNow": ["Snapshot now", "Simpan versi sekarang"],
+  "snapshotsNewestFirst": ["Snapshots, newest first", "Versi tersimpan, terbaru dahulu"],
+  "words": ["Words", "Kata"],
+  "chaptersSections": ["Chapters / sections", "Bab / bagian"],
+  "size": ["Size", "Ukuran"],
+  "taken": ["Taken", "Waktu perekaman"],
+  "restoreThisVersion": ["Restore this version", "Pulihkan versi ini"],
+  "hideComparison": ["Hide comparison", "Sembunyikan perbandingan"],
+  "compareWithNow": ["Compare with now", "Bandingkan dengan sekarang"],
+  "downloadCopy": ["Download copy", "Unduh salinan"],
+  "restoringFirstTakesASnapshotOfTheManuscript": ["Restoring first takes a snapshot of the manuscript as it is now, so it can always be undone. The external file changes only when you save.", "Sebelum memulihkan, Novel Helper merekam versi naskah saat ini agar Anda bisa mengembalikannya. Berkas di perangkat berubah setelah Anda menyimpannya."],
+  "snapshot": ["{0} snapshot", "Versi {0}"],
+  "now": ["Now", "Sekarang"],
+  "thisBrowserIsNotStoringWorkOnThis": [" This browser is not storing work on this device, so history lasts only until the tab is closed.", " Browser ini tidak menyimpan tulisan pada perangkat. Riwayat hanya tersedia selama tab ini terbuka."],
+})

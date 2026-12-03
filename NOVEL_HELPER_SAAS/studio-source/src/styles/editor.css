@@ -1,0 +1,267 @@
+/*
+ * The Markdown source editor (CodeMirror 6). Colours come from the same
+ * tokens as the rest of the app, so the editor follows the theme by itself.
+ */
+.pane-editor {
+  --editor-font: var(--font-mono);
+  background: var(--canvas);
+}
+.pane-editor.editor-font-serif {
+  --editor-font: var(--font-serif);
+}
+.editor-host {
+  height: 100%;
+}
+.cm-editor {
+  height: 100%;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--editor-size, 15px);
+}
+.cm-editor.cm-focused {
+  outline: none;
+}
+.cm-editor .cm-scroller {
+  font-family: var(--editor-font);
+  line-height: 1.72;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+.editor-font-serif .cm-editor .cm-scroller {
+  font-size: 1.14em;
+}
+.cm-editor .cm-content {
+  padding: clamp(32px, 7vh, 72px) 0 45vh;
+  caret-color: var(--accent);
+}
+/* A centred, readable column while lines wrap; full width when they do not. */
+.cm-editor .cm-content.cm-lineWrapping {
+  max-width: 50em;
+  margin: 0 auto;
+}
+.editor-font-serif .cm-editor .cm-content.cm-lineWrapping {
+  max-width: 40em;
+}
+.mode-split .cm-editor .cm-content {
+  padding-top: 36px;
+}
+.cm-editor .cm-line {
+  padding: 0 28px;
+}
+.cm-editor .cm-gutters {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  user-select: none;
+}
+.cm-editor .cm-lineNumbers .cm-gutterElement {
+  min-width: 3.2em;
+  padding: 0 6px 0 12px;
+}
+.cm-editor .cm-activeLineGutter {
+  background: transparent;
+  color: var(--text-2);
+}
+.cm-editor .cm-activeLine {
+  background: transparent;
+}
+.cm-editor.cm-focused .cm-activeLine {
+  background: color-mix(in srgb, var(--text) 3.5%, transparent);
+}
+.cm-editor .cm-cursor,
+.cm-editor .cm-dropCursor {
+  border-left: 2px solid var(--accent);
+  margin-left: -1px;
+}
+.cm-editor .cm-selectionBackground,
+.cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background: var(--selection);
+}
+.cm-editor .cm-content ::selection {
+  background: transparent;
+}
+.cm-editor .cm-selectionMatch {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-radius: 2px;
+}
+.cm-editor .cm-placeholder {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* Markdown tokens: the words stay prominent, the syntax steps back. */
+.cm-editor .md-mark {
+  color: var(--muted);
+  font-weight: 400;
+  font-style: normal;
+}
+.cm-editor .md-h {
+  font-weight: 700;
+  color: var(--text);
+}
+.cm-editor .md-h1,
+.cm-editor .md-h2 {
+  color: var(--accent);
+}
+.cm-editor .md-h.md-mark,
+.cm-editor .md-mark.md-h {
+  color: color-mix(in srgb, var(--accent) 70%, var(--muted));
+}
+.cm-editor .md-em {
+  font-style: italic;
+}
+.cm-editor .md-strong {
+  font-weight: 700;
+}
+.cm-editor .md-strike {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.cm-editor .md-quote {
+  color: var(--text-2);
+  font-style: italic;
+}
+.cm-editor .md-code {
+  font-family: var(--font-mono);
+  color: var(--text-2);
+  background: var(--sunken);
+  border-radius: 3px;
+}
+.cm-editor .md-link {
+  color: var(--accent);
+}
+.cm-editor .md-url,
+.cm-editor .md-comment {
+  color: var(--muted);
+}
+.cm-editor .md-hr {
+  color: var(--muted);
+  letter-spacing: 0.2em;
+}
+.cm-editor .md-list {
+  color: var(--text);
+}
+
+/* Search: matches from the editor's own find and from the manuscript search. */
+.cm-editor .cm-searchMatch,
+.cm-editor .cm-hit {
+  background: var(--mark);
+  border-radius: 2px;
+}
+.cm-editor .cm-searchMatch-selected,
+.cm-editor .cm-hit-current,
+.cm-editor .cm-searchMatch-selected span,
+.cm-editor .cm-hit-current span {
+  background: var(--mark-current);
+  color: var(--on-mark-current);
+}
+
+.cm-editor .cm-panels {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+  font-family: var(--font-ui);
+}
+.cm-editor .cm-panels-top {
+  border-bottom: 1px solid var(--border);
+}
+.cm-editor .cm-panel.cm-search {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 40px 8px 12px;
+  font-size: 12.5px;
+}
+.cm-editor .cm-panel.cm-search br {
+  flex-basis: 100%;
+  height: 0;
+  content: '';
+}
+.cm-editor .cm-panel.cm-search label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.cm-editor .cm-panel.cm-search input[type='checkbox'] {
+  margin: 0;
+  accent-color: var(--accent);
+}
+.cm-editor .cm-textfield {
+  height: 28px;
+  min-width: 180px;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--canvas);
+  color: var(--text);
+  font: 13px var(--font-ui);
+}
+.cm-editor .cm-textfield:focus {
+  outline: 2px solid color-mix(in srgb, var(--focus) 30%, transparent);
+  border-color: var(--focus);
+}
+.cm-editor .cm-button {
+  height: 28px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--elevated);
+  background-image: none;
+  color: var(--text);
+  font: 500 12px var(--font-ui);
+  text-transform: capitalize;
+  cursor: pointer;
+}
+.cm-editor .cm-button:hover {
+  background: var(--hover);
+}
+.cm-editor .cm-button:active {
+  background: var(--active);
+}
+.cm-editor .cm-panel.cm-search [name='close'] {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cm-editor .cm-panel.cm-search [name='close']:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.cm-editor .cm-tooltip {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--elevated);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+@media (max-width: 640px) {
+  .cm-editor .cm-line {
+    padding: 0 18px;
+  }
+  .cm-editor .cm-textfield {
+    min-width: 0;
+    flex: 1 1 120px;
+  }
+}

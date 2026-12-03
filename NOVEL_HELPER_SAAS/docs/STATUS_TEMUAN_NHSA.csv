@@ -1,0 +1,24 @@
+ID,status,apa_yang_dikerjakan,bukti
+NHSA-01,SELESAI (lokal),"Portal Laravel 13: register/login/account/DB/migrasi; 60 tes PHP + 8 langkah browser lulus. CI MySQL disiapkan, belum dijalankan.",evidence/portal/*
+NHSA-02,SELESAI (lokal),Build disimpan privat di studio-dist/ (di luar public/); allowlist manifest; 401/403 untuk setiap byte; alias/traversal 404.,StudioGateTest; studio:install
+NHSA-03,SELESAI (lokal),Precache SW memakai credentials same-origin; respons no-store ditolak; navigasi online lewat gerbang. Bug redirect ditemukan oleh E2E lalu diperbaiki.,studio-source/sw/service-worker.js; tests/saas-gate.test.ts; journey
+NHSA-04,TERBUKA — KEPUTUSAN D04,"Perilaku saat ini = Model A secara de facto: salinan offline tetap jalan, pengiriman online ditolak. Terms menulis BELUM DITETAPKAN, tanpa klaim revoke mutlak. PAID_LAUNCH HOLD.",resources/views/pages/terms.blade.php; journey S37
+NHSA-05,SELESAI (lokal),"Role user/admin/owner, status, entitlement di server (AccessService) dan middleware.",AuthTest; StaffAccountsTest; StudioGateTest
+NHSA-06,SELESAI (lokal),"Order snapshot, settlement unik, grant berjangka, audit, idempoten, uji race.",BillingTest; ConcurrencyTest
+NHSA-07,SELESAI (lokal),"/admin: Ringkasan, Users, Antrean Pembayaran, Riwayat Premium, Audit; owner:bootstrap; matriks izin.",StaffAccountsTest; journey
+NHSA-08,SELESAI (lokal),Suspend → revoke → Free → sesi berakhir dalam satu transaksi; Unsuspend tetap Free.,SuspendAndDeleteTest; journey
+NHSA-09,SELESAI (lokal),"Hard delete: email diketik, alasan, password+TOTP, Owner terakhir/diri sendiri dilindungi, pseudonim retensi.",SuspendAndDeleteTest; ConcurrencyTest
+NHSA-10,SELESAI (lokal),"CSP portal form-action 'self' terpisah dari CSP editor (form-action 'none', hanya /studio/).",AuthTest; StudioGateTest; journey
+NHSA-11,SELESAI,"Copy StorageDialog ID/EN: akun di portal, naskah tidak pernah dikirim.",acceptance.spec.ts (lulus)
+NHSA-12,SELESAI (lokal),"Dipasang di /studio/ dengan trailing slash; MIME benar; SW scope /studio/, portal tidak dikontrol.",StudioGateTest; journey
+NHSA-13,SELESAI (lokal),Local-first dipertahankan; tidak ada naskah di network/log/DB; logout/suspend tidak menghapus IndexedDB; peringatan browser bersama di /support.,journey
+NHSA-14,SEBAGIAN — KEPUTUSAN D05,Ekspor/impor backup tersedia dan teruji; SOP migrasi origin ada di panduan operator; origin final belum diputuskan.,docs/PANDUAN_OPERATOR.md
+NHSA-15,SELESAI (lokal),"Tiga lapis: gerbang server, hardening build (tanpa .map, installer menolak), guard ringan default aktif dan fail-open. Screen reader belum diuji.",release.spec.ts; StudioGateTest
+NHSA-16,SELESAI (nonaktif),"Profil DYNANCA_CANON persis kontrak, tidak aktif (PAYMENT_PROFILE=NONE, PAYMENTS_ENABLED=false).",BillingTest S31
+NHSA-17,SEBAGIAN — KEPUTUSAN D06,"Reset/verifikasi email standar Laravel, error mailer jujur; diuji dengan mailer log. Mail sender nyata/sandbox staging belum.",AuthTest; journey
+NHSA-18,SELESAI (dokumen) / DEPLOY NOT_RUN,Panduan build/deploy/rollback Laravel Cloud dan env example; belum dideploy.,docs/PANDUAN_DEPLOY_LARAVEL_CLOUD.md
+NHSA-19,SELESAI (lokal),Inti tidak disentuh; regresi studio: tidak ada kegagalan baru dibanding baseline; 13 tes environment perlu CI Linux.,evidence/studio/e2e-failure-comparison.txt
+NHSA-20,SELESAI (lokal),"Aset privat: private, no-cache, Vary Cookie, ETag/304 hanya setelah gerbang; penolakan no-store. Edge Cloud belum diuji.",StudioGateTest S21/S22
+NHSA-21,TERBUKA,Staging nyata belum ada (butuh izin eksplisit).,-
+NHSA-22,SEBAGIAN,"npm ci/test/build dijalankan baru pada commit ini; CI workflow disiapkan, belum dijalankan; MySQL lokal BLOCKED.",evidence/studio/*; .github/workflows/ci.yml
+NHSA-23,TERBUKA — KEPUTUSAN D01–D06,Semua kode dikerjakan tanpa mengaktifkan uang nyata atau menebak durasi.,docs/LAPORAN_EKSEKUSI.md §Keputusan

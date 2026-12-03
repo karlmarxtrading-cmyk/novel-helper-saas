@@ -1,0 +1,1 @@
+export const footnoteOptions = { footnoteLabel: 'Catatan kaki', footnoteBackLabel(referenceIndex: number, rereferenceIndex: number) { return 'Kembali ke rujukan ' + (referenceIndex + 1) + (rereferenceIndex > 1 ? '-' + rereferenceIndex : '') } }

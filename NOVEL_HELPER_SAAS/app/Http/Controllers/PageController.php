@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Billing\Money;
+use App\Billing\PaymentConfig;
+
+class PageController extends Controller
+{
+    public function __construct(private PaymentConfig $payments) {}
+
+    private function shared(): array
+    {
+        return [
+            'plan' => $this->payments->plan(),
+            'methods' => $this->payments->methods(),
+            'support' => $this->payments->supportContacts(),
+            'checkoutOpen' => $this->payments->checkoutOpen(),
+            'profile' => $this->payments->profileName(),
+            'synthetic' => $this->payments->isSynthetic(),
+        ];
+    }
+
+    public function home()
+    {
+        return view('pages.home', $this->shared());
+    }
+
+    public function pricing()
+    {
+        return view('pages.pricing', $this->shared());
+    }
+
+    public function support()
+    {
+        return view('pages.support', $this->shared());
+    }
+
+    public function terms()
+    {
+        return view('pages.terms', $this->shared());
+    }
+
+    public function privacy()
+    {
+        return view('pages.privacy', $this->shared());
+    }
+
+    public function paymentPolicy()
+    {
+        return view('pages.payment-policy', $this->shared());
+    }
+}

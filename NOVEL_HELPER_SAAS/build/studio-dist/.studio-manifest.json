@@ -1,0 +1,78 @@
+{
+    "version": "3.1.0-6470911c190a",
+    "installed_at": "2026-12-03T14:29:30+00:00",
+    "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+    "precache_count": 13,
+    "files": {
+        "assets/MarkdownView-DH6bGy5Q.js": {
+            "sha256": "0d71dbd8f69a3a79abc01cdddf3ef4a49a9e5357937656b9f9f90db94d4debf3",
+            "size": 163872,
+            "mime": "text/javascript; charset=utf-8"
+        },
+        "assets/NotesPanel-iAC-VZ35.js": {
+            "sha256": "cfc11fdc96715eb891ae9bd8ce0cb4458f8adc0490f6f7341ccf1e473501599d",
+            "size": 12111,
+            "mime": "text/javascript; charset=utf-8"
+        },
+        "assets/index-C6PpFhzH.css": {
+            "sha256": "84022b46dbe1e50055fa9ab2b45684f7e1523b00e76e56527cb33f3bff605d5f",
+            "size": 61915,
+            "mime": "text/css; charset=utf-8"
+        },
+        "assets/index-CKxk0Pmd.js": {
+            "sha256": "fe8b1df0182cbd3dbccbdac272d469e293d22c84614f9b6bed193dd814d99073",
+            "size": 1141927,
+            "mime": "text/javascript; charset=utf-8"
+        },
+        "assets/previewWorker-sdnd1zxa.js": {
+            "sha256": "d0cd23aa19356f979e00486a7297035e4d93d58f59a810026c30c050961a60bd",
+            "size": 160104,
+            "mime": "text/javascript; charset=utf-8"
+        },
+        "assets/searchWorker-D46m1jHt.js": {
+            "sha256": "2dd42d21f759308afdee35e9354090983e00c7c2b03895c23e9b3a11dafe8474",
+            "size": 9431,
+            "mime": "text/javascript; charset=utf-8"
+        },
+        "icons/icon-192.png": {
+            "sha256": "503e2e83928519c41fb87d5ef6a9cf523765ba2cb1ee09cbf46943ecb453f6de",
+            "size": 1245,
+            "mime": "image/png"
+        },
+        "icons/icon-512.png": {
+            "sha256": "85cbe9f14fadfc15420906b20b4551bc97c91cec43c61080bd20a2a8760e14df",
+            "size": 3970,
+            "mime": "image/png"
+        },
+        "icons/icon-maskable-512.png": {
+            "sha256": "422faaf3383680d154b66d5f4938fde0e0b1a4b6f7be27c0a77f4e72c331a7e1",
+            "size": 2778,
+            "mime": "image/png"
+        },
+        "icons/icon.svg": {
+            "sha256": "7f323fcaa6975c47555b1c081c536607eefe378f8c0093e9d24b2a98bcfc1fd9",
+            "size": 272,
+            "mime": "image/svg+xml"
+        },
+        "index.html": {
+            "sha256": "719ce21bc536f4ce69e78b31b002662977e7cf610e8c6ce8852da2ac4aabb992",
+            "size": 1712,
+            "mime": "text/html; charset=utf-8"
+        },
+        "manifest.webmanifest": {
+            "sha256": "0c4368b65d0e4392091010285468e21c62266713d10ef71608d2ad589be8a055",
+            "size": 911,
+            "mime": "application/manifest+json; charset=utf-8"
+        },
+        "sw.js": {
+            "sha256": "93df2f1e4adf733fb5296411b36caae8e1021724e32047938d3e2999518bf3c2",
+            "size": 6853,
+            "mime": "text/javascript; charset=utf-8"
+        },
+        "theme-init.js": {
+            "sha256": "cf81092bd504b179a47969da73ee4220da30b47c337be496465fb49bda6d1aa6",
+            "size": 857,
+            "mime": "text/javascript; charset=utf-8"
+        }
+    }
+}

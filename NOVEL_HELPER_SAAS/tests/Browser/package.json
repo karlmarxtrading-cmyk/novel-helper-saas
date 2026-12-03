@@ -1,0 +1,12 @@
+{
+  "name": "novel-helper-portal-e2e",
+  "private": true,
+  "description": "Browser journey for the Laravel portal + gated /studio/ (real PHP server, SQLite file DB, SYNTHETIC_TEST payment profile).",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

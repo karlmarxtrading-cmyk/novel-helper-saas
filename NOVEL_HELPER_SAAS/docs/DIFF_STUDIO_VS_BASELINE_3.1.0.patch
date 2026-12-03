@@ -1,0 +1,330 @@
+diff --git a/studio-source/e2e/acceptance.spec.ts b/studio-source/e2e/acceptance.spec.ts
+index 8e517fa..8889bcf 100644
+--- a/studio-source/e2e/acceptance.spec.ts
++++ b/studio-source/e2e/acceptance.spec.ts
+@@ -29,7 +29,9 @@ test.describe(`acceptance · ${fixture.label}`, () => {
+     await page.getByRole('button', { name: 'How storage works' }).click()
+     const dialog = page.getByRole('dialog')
+     await expect(dialog).toContainText('It is erased if you clear this site’s data')
+-    await expect(dialog).toContainText('no account, no server, no analytics and no AI')
++    // SaaS copy: the account lives on the portal, the manuscript never goes there (NHSA-11).
++    await expect(dialog).toContainText('your manuscripts, notes and revisions are never sent to it')
++    await expect(dialog).toContainText('no cloud sync, no analytics and no AI')
+   })
+ 
+   test('open → read → edit → search → reorder → save → reopen → reload', async ({ page }) => {
+diff --git a/studio-source/e2e/release.spec.ts b/studio-source/e2e/release.spec.ts
+index fb1fbe3..4b8e991 100644
+--- a/studio-source/e2e/release.spec.ts
++++ b/studio-source/e2e/release.spec.ts
+@@ -110,7 +110,19 @@ test('inspection flag preserves editing, IME, native context menu and normal sho
+   await openManuscript(page,'flag.md',source)
+   await page.keyboard.press(mod+'+2')
+   const key = (target:string,key:string,extra:Record<string,boolean>={}) => page.locator(target).first().evaluate((el,opts)=>el.dispatchEvent(new KeyboardEvent('keydown',{key:opts.key,...opts.extra,bubbles:true,cancelable:true})),{key,extra})
++  // SaaS build: the guard is ON by default. Switching it off restores the browser shortcut; switching it on again re-arms it.
++  // Writing shortcuts (clipboard, undo/redo, select all) behave exactly the same with the guard on or off.
++  const combos = ['c','v','x','z','y','a']
++  const sample = async () => [...await Promise.all(combos.map(c=>key('.doc-name',c,{ctrlKey:true}))), ...await Promise.all(combos.map(c=>key('.cm-content',c,{ctrlKey:true})))]
++  await page.evaluate(()=>getSelection()?.removeAllRanges())
++  expect(await key('.doc-name','F12')).toBe(false)
++  const withGuard = await sample()
++  await page.getByRole('button',{name:'Typography',exact:true}).click()
++  await page.getByText('Deter inspection shortcuts',{exact:true}).click()
++  await page.keyboard.press('Escape')
++  await page.evaluate(()=>getSelection()?.removeAllRanges())
+   expect(await key('.doc-name','F12')).toBe(true)
++  expect(await sample()).toEqual(withGuard)
+   await page.getByRole('button',{name:'Typography',exact:true}).click()
+   await page.getByText('Deter inspection shortcuts',{exact:true}).click()
+   await page.keyboard.press('Escape')
+diff --git a/studio-source/index.html b/studio-source/index.html
+index 8608c00..fdecf3f 100644
+--- a/studio-source/index.html
++++ b/studio-source/index.html
+@@ -3,7 +3,7 @@
+   <head>
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+-    <meta name="description" content="Studio novel Markdown pribadi di perangkat Anda. Novel Helper — a private, local-first Markdown novel studio. Your manuscripts stay on this device unless you explicitly export them." />
++    <meta name="description" content="Studio novel Markdown pribadi di perangkat Anda. Novel Helper — a private, local-first Markdown novel studio for Premium accounts. Your manuscripts stay on this device unless you explicitly export them." />
+     <meta name="theme-color" content="#f3f0e8" />
+     <meta name="color-scheme" content="light dark" />
+     <meta name="referrer" content="no-referrer" />
+diff --git a/studio-source/src/app/inspectDeterrent.ts b/studio-source/src/app/inspectDeterrent.ts
+index 58f4451..766a601 100644
+--- a/studio-source/src/app/inspectDeterrent.ts
++++ b/studio-source/src/app/inspectDeterrent.ts
+@@ -4,10 +4,13 @@ export function useInspectDeterrent() {
+   const enabled = useWorkspace(s => s.settings.inspectDeterrent)
+   useEffect(() => {
+     if (!enabled) return
++    // Deterrent only, never DRM: the real protection is the server gate. Fail-open: any error lets the key through.
+     const keydown = (event: KeyboardEvent) => {
+-      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || !window.getSelection()?.isCollapsed) return
+-      if (event.composedPath().some(el => el instanceof HTMLElement && (el.isContentEditable || el.matches('.cm-editor, input, textarea, select')))) return
+-      if (event.key === 'F12' || ((event.ctrlKey || event.metaKey) && event.shiftKey && ['I','J','C'].includes(event.key.toUpperCase()))) event.preventDefault()
++      try {
++        if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || !window.getSelection()?.isCollapsed) return
++        if (event.composedPath().some(el => el instanceof HTMLElement && (el.isContentEditable || el.matches('.cm-editor, input, textarea, select, dialog, [role="dialog"]')))) return
++        if (event.key === 'F12' || ((event.ctrlKey || event.metaKey) && event.shiftKey && ['I','J','C'].includes(event.key.toUpperCase()))) event.preventDefault()
++      } catch { /* fail-open */ }
+     }
+     document.addEventListener('keydown', keydown)
+     return () => document.removeEventListener('keydown', keydown)
+diff --git a/studio-source/src/i18n/messages/dialogs-StorageDialog.ts b/studio-source/src/i18n/messages/dialogs-StorageDialog.ts
+index 1528443..0586c93 100644
+--- a/studio-source/src/i18n/messages/dialogs-StorageDialog.ts
++++ b/studio-source/src/i18n/messages/dialogs-StorageDialog.ts
+@@ -35,5 +35,5 @@ export const uiText = createMessages({
+   "novelHelperBackup": ["Novel Helper backup", "cadangan Novel Helper"],
+   "manuscriptHistoryAndNotesInOneFileKeep": ["(manuscript, history and notes in one file). Keep one somewhere other than this browser.", "(naskah, riwayat, dan catatan dalam satu berkas). Simpan salinannya di luar browser ini."],
+   "privacy": ["Privacy", "Privasi"],
+-  "yourManuscriptsStayOnThisDeviceUnlessYou": ["Your manuscripts stay on this device unless you explicitly export them. There is no account, no server, no analytics and no AI. After the app itself has loaded, it makes no network requests at all.", "Naskah disimpan pada perangkat ini sampai Anda memilih untuk mengekspornya. Novel Helper tidak memakai akun, server penyimpanan naskah, analitik, atau AI. Berkas aplikasi dapat diunduh untuk penggunaan luring."],
++  "yourManuscriptsStayOnThisDeviceUnlessYou": ["Your manuscripts stay on this device unless you explicitly export them. Your Novel Helper account and payments are handled by the portal; your manuscripts, notes and revisions are never sent to it. There is no cloud sync, no analytics and no AI. The app only contacts its own site to load and update itself.", "Naskah disimpan pada perangkat ini sampai Anda memilih untuk mengekspornya. Akun dan pembayaran Novel Helper dikelola portal; naskah, catatan, dan revisi Anda tidak pernah dikirim ke sana. Tidak ada sinkronisasi cloud, analitik, atau AI. Aplikasi hanya menghubungi situsnya sendiri untuk memuat dan memperbarui diri."],
+ })
+diff --git a/studio-source/src/workspace/prefs.ts b/studio-source/src/workspace/prefs.ts
+index faf117b..3226901 100644
+--- a/studio-source/src/workspace/prefs.ts
++++ b/studio-source/src/workspace/prefs.ts
+@@ -18,7 +18,8 @@ function systemTheme(): Settings['theme'] {
+ }
+ 
+ export const DEFAULT_SETTINGS: Omit<Settings, 'theme'> = {
+-  inspectDeterrent: false,
++  // SaaS: the light, fail-open shortcut guard is on by default (writer can switch it off).
++  inspectDeterrent: true,
+   readerFont: 'serif',
+   readerSize: 19,
+   readerLeading: 1.72,
+diff --git a/studio-source/sw/service-worker.js b/studio-source/sw/service-worker.js
+index cf4b484..dec2da0 100644
+--- a/studio-source/sw/service-worker.js
++++ b/studio-source/sw/service-worker.js
+@@ -10,8 +10,11 @@ async function install() {
+   const cache = await caches.open(CACHE_NAME)
+   try {
+     for (const [url, hash] of assets) {
+-      const response = await fetch(new Request(url, {cache: 'reload', priority: 'low', credentials: 'omit', redirect: 'error'}))
+-      if (!response.ok || response.type !== 'basic' || /no-store|private/i.test(response.headers.get('Cache-Control') || '')) throw Error('Uncacheable asset')
++      // SaaS adapter: the studio is served by an entitlement gate that needs the session cookie
++      // (same-origin only). The gate answers `private, no-cache`; `private` is fine for this device's
++      // own Cache API, `no-store` (what the gate sends with 401/403) is still refused.
++      const response = await fetch(new Request(url, {cache: 'reload', priority: 'low', credentials: 'same-origin', redirect: 'error'}))
++      if (!response.ok || response.type !== 'basic' || /no-store/i.test(response.headers.get('Cache-Control') || '')) throw Error('Uncacheable asset')
+       const bytes = await response.clone().arrayBuffer()
+       const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+       if (Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('') !== hash) throw Error('Build mismatch')
+@@ -66,5 +69,38 @@ self.addEventListener('fetch', event => {
+     }
+     return
+   }
++  if (req.mode === 'navigate' && key === shell) {
++    event.respondWith(navigateThroughGate(req))
++    return
++  }
+   event.respondWith(caches.open(CACHE_NAME).then(async cache => (await cache.match(key)) || fetch(req)))
+ })
++
++// SaaS adapter: while online, opening the studio always asks the server's entitlement gate first,
++// so a warm cache cannot reopen the editor for a session the server now refuses (logged out, Free,
++// expired, suspended). A refusal (401/403 or a redirect to login/upgrade) is passed straight to the
++// browser. Only when the network is unreachable does the already-downloaded shell open offline —
++// bytes already on this device cannot be withdrawn by any server (see the offline policy, D04).
++async function navigateThroughGate(req) {
++  const cached = await (await caches.open(CACHE_NAME)).match(shell)
++  let online
++  try {
++    // The ORIGINAL navigation request is passed on unchanged: it keeps mode=navigate and
++    // redirect=manual, so the gate sees a document navigation and its 302 to /login comes
++    // back as an opaque redirect. (Rebuilding it with an init object would follow the 302
++    // and return the login page as a 200 that looks like "allowed".)
++    online = await Promise.race([
++      fetch(req),
++      new Promise((_, reject) => setTimeout(() => reject(new Error('gate timeout')), 8000)),
++    ])
++  } catch {
++    return cached || Response.error()
++  }
++  if (online.type === 'opaqueredirect') return online
++  if (online.status === 401) return Response.redirect(new URL('../login', shell).href, 302)
++  if (online.status === 403) return Response.redirect(new URL('../account/upgrade?from=studio', shell).href, 302)
++  if (online.redirected || (online.status >= 300 && online.status < 400)) return Response.redirect(new URL('../login', shell).href, 302)
++  if (!online.ok) return cached || online
++  // Allowed: keep serving the shell this worker verified, so updates still wait for the writer.
++  return cached || online
++}
+diff --git a/studio-source/tests/saas-gate.test.ts b/studio-source/tests/saas-gate.test.ts
+new file mode 100644
+index 0000000..7579160
+--- /dev/null
++++ b/studio-source/tests/saas-gate.test.ts
+@@ -0,0 +1,169 @@
++import { readFileSync } from 'node:fs'
++import { createHash } from 'node:crypto'
++import { join } from 'node:path'
++import { runInNewContext } from 'node:vm'
++import { describe, expect, it } from 'vitest'
++
++/**
++ * SaaS adapter for the service worker (NHSA-03/NHSA-04/NHSA-12), exercised as
++ * real code in a sandbox: install with the session cookie, refuse no-store,
++ * and send studio navigations through the server gate while online.
++ */
++const root = join(__dirname, '..')
++const scope = 'https://portal.test/studio/'
++const shellBytes = new TextEncoder().encode('<!doctype html><title>shell</title>')
++const sha = (b: Uint8Array) => createHash('sha256').update(b).digest('hex')
++
++function loadWorker(fetchImpl: (req: Request) => Promise<Response>) {
++  const template = readFileSync(join(root, 'sw/service-worker.js'), 'utf8')
++  const code = template
++    .replace('__PRECACHE_MANIFEST__', JSON.stringify({ './': sha(shellBytes) }))
++    .replace('__CACHE_VERSION__', '3.1.0-test')
++  const stores = new Map<string, Map<string, Response>>()
++  const caches = {
++    open: async (name: string) => {
++      if (!stores.has(name)) stores.set(name, new Map())
++      const store = stores.get(name)!
++      return {
++        put: async (url: string, res: Response) => void store.set(typeof url === 'string' ? url : (url as Request).url, res),
++        match: async (key: string | Request) => store.get(typeof key === 'string' ? key : key.url)?.clone(),
++        keys: async () => [...store.keys()].map((url) => new Request(url)),
++      }
++    },
++    keys: async () => [...stores.keys()],
++    delete: async (name: string) => stores.delete(name),
++  }
++  const listeners: Record<string, (e: unknown) => void> = {}
++  const requests: Request[] = []
++  const self = {
++    registration: { scope },
++    location: { origin: 'https://portal.test' },
++    addEventListener: (type: string, fn: (e: unknown) => void) => void (listeners[type] = fn),
++    clients: { matchAll: async () => [], claim: async () => undefined },
++    skipWaiting: async () => undefined,
++  }
++  const trackedFetch = (input: Request, init?: RequestInit) => {
++    // A navigation request cannot be constructed in tests; it is modelled by a plain object with its url.
++    const modelled = input as unknown as { url: string; redirect?: RequestRedirect }
++    const req = input instanceof Request ? new Request(input, init) : new Request(typeof input === 'string' ? input : modelled.url, init ?? (modelled.redirect ? { redirect: modelled.redirect } : undefined))
++    requests.push(req)
++    return fetchImpl(req)
++  }
++  runInNewContext(code, { self, caches, fetch: trackedFetch, Request, Response, URL, crypto: globalThis.crypto, Map, Uint8Array, Array, Object, Error, AbortController, setTimeout, clearTimeout })
++  const install = async () => {
++    let done!: Promise<unknown>
++    listeners.install!({ waitUntil: (p: Promise<unknown>) => (done = p) })
++    return done
++  }
++  const navigate = async (url = scope) => {
++    let answer: Promise<Response> | undefined
++    const request = { url, method: 'GET', mode: 'navigate', cache: 'default', headers: new Headers(), redirect: 'manual' } as unknown as Request
++    listeners.fetch!({ request, respondWith: (p: Promise<Response>) => (answer = p) })
++    return answer
++  }
++  return { install, navigate, requests, stores }
++}
++
++const ok = (headers: Record<string, string> = { 'Cache-Control': 'private, no-cache' }) =>
++  Object.defineProperty(new Response(shellBytes, { status: 200, headers }), 'type', { value: 'basic' })
++
++describe('service worker SaaS adapter', () => {
++  it('installs with the session cookie (same-origin) and accepts the gate\'s private responses', async () => {
++    const w = loadWorker(async () => ok())
++    await w.install()
++    expect(w.requests[0]!.credentials).toBe('same-origin')
++    expect(w.requests[0]!.redirect).toBe('error')
++    expect([...w.stores.values()][0]!.size).toBe(1)
++  })
++
++  it('refuses to cache a no-store answer (what the gate sends with 401/403)', async () => {
++    const w = loadWorker(async () => ok({ 'Cache-Control': 'no-store, private' }))
++    await expect(w.install()).rejects.toThrow('Uncacheable asset')
++  })
++
++  it('refuses a denied install: nothing premium is cached', async () => {
++    const w = loadWorker(async () => new Response('Premium required', { status: 403, headers: { 'Cache-Control': 'no-store' } }))
++    await expect(w.install()).rejects.toThrow()
++    expect([...w.stores.values()].every((s) => s.size === 0)).toBe(true)
++  })
++
++  it('online: a server refusal wins over the warm cache', async () => {
++    let deny = false
++    const w = loadWorker(async () => (deny ? new Response('Premium required', { status: 403, headers: { 'Cache-Control': 'no-store' } }) : ok()))
++    await w.install()
++    deny = true
++    const res = await w.navigate()
++    // Never the cached shell: a redirect to the portal's upgrade page (401 → login, likewise).
++    expect(res!.status).toBe(302)
++    expect(res!.headers.get('Location')).toBe('https://portal.test/account/upgrade?from=studio')
++    expect(await res!.text()).not.toContain('PREMIUM')
++  })
++
++  it('online: a redirect to login/upgrade is passed to the browser', async () => {
++    let deny = false
++    const redirect = Object.defineProperty(new Response(null, { status: 200 }), 'type', { value: 'opaqueredirect' })
++    const w = loadWorker(async () => (deny ? redirect : ok()))
++    await w.install()
++    deny = true
++    expect((await w.navigate())!.type).toBe('opaqueredirect')
++  })
++
++  it('online: the gate request does not follow redirects (a followed 302 to /login must never look allowed)', async () => {
++    let deny = false
++    const w = loadWorker(async (req) => {
++      if (!deny) return ok()
++      // What a real browser does: with redirect 'follow' the 302 becomes a 200 login page.
++      if (req.redirect !== 'manual') return Object.defineProperties(new Response('<form action="/login">', { status: 200 }), { redirected: { value: true }, url: { value: 'https://portal.test/login' } })
++      return Object.defineProperty(new Response(null, { status: 200 }), 'type', { value: 'opaqueredirect' })
++    })
++    await w.install()
++    deny = true
++    const res = await w.navigate()
++    expect(w.requests.at(-1)!.redirect).toBe('manual')
++    expect(res!.type).toBe('opaqueredirect')
++    expect(await res!.text()).not.toContain('PREMIUM')
++  })
++
++  it('online and allowed: serves the verified cached shell (updates still wait for the writer)', async () => {
++    const w = loadWorker(async () => ok())
++    await w.install()
++    const res = await w.navigate()
++    expect(res!.status).toBe(200)
++    expect(await res!.text()).toContain('shell')
++    expect(w.requests.at(-1)!.url).toBe(scope)
++  })
++
++  it('offline: the already-downloaded shell still opens (bytes on the device cannot be withdrawn)', async () => {
++    let offline = false
++    const w = loadWorker(async () => {
++      if (offline) throw new TypeError('Failed to fetch')
++      return ok()
++    })
++    await w.install()
++    offline = true
++    const res = await w.navigate()
++    expect(res!.status).toBe(200)
++  })
++
++  it('a server error (5xx) falls back to the cached shell instead of locking the writer out', async () => {
++    let fail = false
++    const w = loadWorker(async () => (fail ? new Response('down', { status: 503 }) : ok()))
++    await w.install()
++    fail = true
++    expect((await w.navigate())!.status).toBe(200)
++  })
++})
++
++describe('SaaS copy and guard defaults', () => {
++  it('the storage dialog no longer claims there is no account, and still says the manuscript stays local', () => {
++    const text = readFileSync(join(root, 'src/i18n/messages/dialogs-StorageDialog.ts'), 'utf8')
++    expect(text).not.toMatch(/There is no account, no server/)
++    expect(text).toMatch(/never sent to it/)
++    expect(text).toMatch(/tidak pernah dikirim ke sana/)
++  })
++
++  it('the inspection deterrent is on by default and fails open', () => {
++    expect(readFileSync(join(root, 'src/workspace/prefs.ts'), 'utf8')).toMatch(/inspectDeterrent: true/)
++    expect(readFileSync(join(root, 'src/app/inspectDeterrent.ts'), 'utf8')).toMatch(/fail-open/)
++  })
++})

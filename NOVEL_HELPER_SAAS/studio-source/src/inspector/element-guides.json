@@ -1,0 +1,182 @@
+[
+  {
+    "id": "premise",
+    "introducedInBackupVersion": 2,
+    "label": {
+      "id": "Konsep Cerita",
+      "en": "Story Concept"
+    },
+    "optionalGuide": {
+      "id": "Judul kerja, premis, logline, genre/subgenre, pembaca sasaran, bahasa naskah, pertanyaan dramatis, sinopsis, janji cerita.",
+      "en": "Working title, premise, logline, genre or subgenre, intended readers, manuscript language, dramatic question, synopsis, and what the story promises readers."
+    }
+  },
+  {
+    "id": "characters",
+    "introducedInBackupVersion": 1,
+    "label": {
+      "id": "Tokoh",
+      "en": "Characters"
+    },
+    "optionalGuide": {
+      "id": "Nama/alias, peran, usia, penampilan relevan, latar, keinginan, kebutuhan, ketakutan, luka, prinsip, kemampuan, keterbatasan, rahasia, cara bicara, kebiasaan, perubahan karakter.",
+      "en": "Name and aliases, role, age, relevant appearance, background, wants and needs, fears, wounds, principles, strengths, limitations, secrets, speech, habits, and change over time."
+    }
+  },
+  {
+    "id": "relationships",
+    "introducedInBackupVersion": 2,
+    "label": {
+      "id": "Relasi Tokoh",
+      "en": "Relationships"
+    },
+    "optionalGuide": {
+      "id": "Tokoh A/B, jenis relasi, pandangan masing-masing, ketimpangan kuasa, kedekatan, utang/janji, konflik, rahasia, perkembangan dan bab pemicu.",
+      "en": "Characters A and B, type of relationship, each point of view, imbalance of power, intimacy, debts or promises, conflict, secrets, and turning points with their chapters."
+    }
+  },
+  {
+    "id": "world",
+    "introducedInBackupVersion": 2,
+    "label": {
+      "id": "Dunia dan Aturan",
+      "en": "World & Rules"
+    },
+    "optionalGuide": {
+      "id": "Geografi, masyarakat, kelas sosial, ekonomi, politik, institusi, agama/kepercayaan, hukum, teknologi/sihir, ekologi, sejarah, batasan, biaya dan konsekuensi aturan.",
+      "en": "Geography, society, class, economy, politics, institutions, beliefs, law, technology or magic, ecology, history, limits, costs, and consequences."
+    }
+  },
+  {
+    "id": "locations",
+    "introducedInBackupVersion": 1,
+    "label": {
+      "id": "Lokasi",
+      "en": "Locations"
+    },
+    "optionalGuide": {
+      "id": "Nama, letak, fungsi cerita, suasana, detail inderawi, akses/jarak, penghuni, bahaya, perubahan kondisi, peristiwa/bab terkait.",
+      "en": "Name, position, role in the story, atmosphere, sensory details, access and distance, inhabitants, dangers, changes, and related events or chapters."
+    }
+  },
+  {
+    "id": "plot",
+    "introducedInBackupVersion": 2,
+    "label": {
+      "id": "Alur dan Konflik",
+      "en": "Plot & Conflict"
+    },
+    "optionalGuide": {
+      "id": "Tujuan, penghalang, taruhan, konflik utama/subplot, sebab-akibat, titik balik, pertanyaan terbuka, kejutan, penyelesaian. Beat sheet hanya template pilihan.",
+      "en": "Goals, obstacles, stakes, primary conflict and subplots, cause and effect, turning points, open questions, surprises, and resolution. A beat sheet is optional."
+    }
+  },
+  {
+    "id": "timeline",
+    "introducedInBackupVersion": 1,
+    "label": {
+      "id": "Garis Waktu",
+      "en": "Timeline"
+    },
+    "optionalGuide": {
+      "id": "Urutan kronologis dan urutan penceritaan yang terpisah, waktu relatif/tanggal, durasi, lokasi, peserta, sebab, akibat, kilas balik, usia tokoh pada peristiwa.",
+      "en": "Chronological order and narrative order, date or relative time, duration, place, participants, causes, effects, flashbacks, and each character’s age at the event."
+    }
+  },
+  {
+    "id": "chapter",
+    "introducedInBackupVersion": 1,
+    "label": {
+      "id": "Bab dan Adegan",
+      "en": "Chapters & Scenes"
+    },
+    "optionalGuide": {
+      "id": "Bab/adegan terkait, tujuan, POV, waktu/tempat, tokoh hadir, konflik, perubahan setelah adegan, informasi terungkap, hook, sasaran kata opsional, status revisi.",
+      "en": "Linked chapter or scene, purpose, viewpoint, time and place, characters present, conflict, what changes, information revealed, hook, optional word goal, and revision status."
+    }
+  },
+  {
+    "id": "themes",
+    "introducedInBackupVersion": 1,
+    "label": {
+      "id": "Tema dan Gagasan",
+      "en": "Themes & Ideas"
+    },
+    "optionalGuide": {
+      "id": "Pertanyaan moral/filosofis, argumen berlawanan, dilema, nilai, tindakan yang menguji tema, bab/adegan relevan. Tidak mewajibkan satu pesan moral.",
+      "en": "Moral or philosophical questions, opposing arguments, dilemmas, values, actions that test each idea, and related chapters or scenes. The story can hold more than one view."
+    }
+  },
+  {
+    "id": "voice",
+    "introducedInBackupVersion": 2,
+    "label": {
+      "id": "Sudut Pandang dan Gaya",
+      "en": "Viewpoint & Voice"
+    },
+    "optionalGuide": {
+      "id": "Orang pertama/ketiga, fokalisasi, reliabilitas narator, diksi, ritme, jarak narator, pola dialog, konvensi ejaan, hal yang dihindari, contoh kalimat pilihan penulis.",
+      "en": "First or third person, focalization, narrator reliability, diction, rhythm, narrative distance, dialogue patterns, spelling conventions, things to avoid, and sample lines."
+    }
+  },
+  {
+    "id": "motifs",
+    "introducedInBackupVersion": 2,
+    "label": {
+      "id": "Simbol dan Petunjuk",
+      "en": "Motifs & Foreshadowing"
+    },
+    "optionalGuide": {
+      "id": "Objek/simbol/motif, makna, kemunculan, petunjuk awal, harapan pembaca, pengungkapan/payoff, bab terkait, status belum/sudah dituntaskan.",
+      "en": "Object, symbol or motif, meaning, appearances, early clues, reader expectations, reveal or payoff, linked chapters, and whether the thread has been resolved."
+    }
+  },
+  {
+    "id": "continuity",
+    "introducedInBackupVersion": 1,
+    "label": {
+      "id": "Kontinuitas",
+      "en": "Continuity"
+    },
+    "optionalGuide": {
+      "id": "Fakta tetap, umur/tanggal, ciri fisik, kepemilikan benda, jarak perjalanan, siapa mengetahui apa, aturan dunia, konflik fakta dan catatan koreksi.",
+      "en": "Established facts, ages and dates, appearance, ownership of objects, travel distance, who knows what, world rules, conflicting facts, and corrections."
+    }
+  },
+  {
+    "id": "glossary",
+    "introducedInBackupVersion": 2,
+    "label": {
+      "id": "Glosarium",
+      "en": "Glossary"
+    },
+    "optionalGuide": {
+      "id": "Istilah, nama resmi/alias, ejaan, arti, pelafalan opsional, kapitalisasi, padanan ID/EN jika diperlukan cerita, penggunaan pertama dan rujukan.",
+      "en": "Term, official name or alias, spelling, meaning, optional pronunciation, capitalization, Indonesian or English equivalent where relevant, first use, and references."
+    }
+  },
+  {
+    "id": "research",
+    "introducedInBackupVersion": 1,
+    "label": {
+      "id": "Riset",
+      "en": "Research"
+    },
+    "optionalGuide": {
+      "id": "Pertanyaan, fakta, sumber/URL, kutipan pendek, tanggal akses, keyakinan penulis terhadap sumber, lisensi kreatif atau fakta yang sengaja diubah.",
+      "en": "Question, facts, source or URL, short quotation, access date, confidence in the source, creative license, and intentionally changed facts."
+    }
+  },
+  {
+    "id": "todo",
+    "introducedInBackupVersion": 1,
+    "label": {
+      "id": "Tugas dan Revisi",
+      "en": "Tasks & Revisions"
+    },
+    "optionalGuide": {
+      "id": "Tugas, prioritas opsional, bab terkait, catatan, status selesai; pertahankan checkbox dan Undo.",
+      "en": "Task, optional priority, linked chapter, notes, and completion. Preserve the existing checkbox and Undo."
+    }
+  }
+]
