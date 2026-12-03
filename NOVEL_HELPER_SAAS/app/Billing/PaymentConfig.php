@@ -2,6 +2,8 @@
 
 namespace App\Billing;
 
+use App\Models\User;
+
 /**
  * Reads the payment profile and plan from config and decides whether checkout may open.
  * The flag `payments_enabled` is real and defaults to false; production adds extra locks.
@@ -53,10 +55,12 @@ final class PaymentConfig
      * Every reason checkout is closed. Empty array = customers may create orders.
      * @return list<string>
      */
-    public function checkoutBlockers(): array
+    public function checkoutBlockers(?User $buyer = null): array
     {
         $reasons = [];
-        if (! config('novel_helper.payments_enabled') || $this->isStagingPreview()) {
+        $trial = StagingTrial::enabled($buyer, 'buyer');
+        $enabled = app()->environment('staging') ? $trial : config('novel_helper.payments_enabled');
+        if (! $enabled) {
             $reasons[] = 'payments_disabled';
         }
         if (! config('novel_helper.profiles.'.$this->profileName()) || $this->methods() === []) {
@@ -65,7 +69,7 @@ final class PaymentConfig
         if (($this->plan()['duration_days'] ?? null) === null) {
             $reasons[] = 'duration_not_decided';
         }
-        if (($this->plan()['version'] ?? 'UNSET') === 'UNSET') {
+        if (! $trial && ($this->plan()['version'] ?? 'UNSET') === 'UNSET') {
             $reasons[] = 'plan_version_unset';
         }
         if (app()->isProduction()) {
@@ -83,8 +87,8 @@ final class PaymentConfig
         return $reasons;
     }
 
-    public function checkoutOpen(): bool
+    public function checkoutOpen(?User $buyer = null): bool
     {
-        return $this->checkoutBlockers() === [];
+        return $this->checkoutBlockers($buyer) === [];
     }
 }

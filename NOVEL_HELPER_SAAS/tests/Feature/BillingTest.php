@@ -65,8 +65,8 @@ class BillingTest extends TestCase
         foreach (['id' => ['Rp200.000', '180 hari'], 'en' => ['Rp200,000', '180 days']] as $lang => [$amount, $duration]) {
             foreach (['/pricing', '/account/upgrade'] as $path) {
                 $this->get($path.'?lang='.$lang)->assertOk()->assertSee($amount)->assertSee('NZD 20')
-                    ->assertSee($duration)->assertSee('8705485387')->assertSee('553-088-7962')
-                    ->assertSee('06-0323-0820265-00')->assertDontSee('name="method"', false);
+                    ->assertSee($duration)->assertDontSee('8705485387')->assertDontSee('553-088-7962')
+                    ->assertDontSee('06-0323-0820265-00')->assertDontSee('name="method"', false);
             }
             $this->get('/support?lang='.$lang)->assertOk()->assertSee('href="https://wa.me/628978197222"', false)
                 ->assertSee('href="https://wa.me/64223079076"', false)

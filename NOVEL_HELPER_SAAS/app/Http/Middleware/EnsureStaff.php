@@ -24,6 +24,15 @@ class EnsureStaff
             return redirect()->route('mfa.challenge');
         }
 
+        if (\App\Billing\StagingTrial::isolated($user)) {
+            $order = $request->route('order');
+            $review = \App\Billing\StagingTrial::enabled($user, 'reviewer');
+            $allowed = $request->is('admin/reauth') || ($request->routeIs('admin.payments.*')
+                && $order instanceof \App\Models\Order && $order->payment_profile === \App\Billing\StagingTrial::PROFILE
+                && \App\Billing\StagingTrial::enabled($order->user, 'buyer'));
+            abort_unless($review && $allowed, 403);
+        }
+
         return $next($request);
     }
 }

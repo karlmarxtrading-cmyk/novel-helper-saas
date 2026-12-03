@@ -24,7 +24,10 @@ class PageController extends Controller
 
     public function home()
     {
-        return view('pages.home', $this->shared());
+        $user = request()->user();
+        $writingUrl = ! $user ? route('register') : (app(\App\Accounts\AccessService::class)->studioDenial($user) === null ? url('/studio/') : route('upgrade'));
+
+        return view('pages.home', $this->shared() + ['writingUrl' => $writingUrl]);
     }
 
     public function pricing()

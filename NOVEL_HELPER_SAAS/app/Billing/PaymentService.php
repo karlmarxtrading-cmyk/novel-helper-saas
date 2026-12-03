@@ -26,7 +26,7 @@ final class PaymentService
 
     public function createOrder(User $user, string $methodCode, string $idempotencyKey): Order
     {
-        if (! $this->config->checkoutOpen()) {
+        if (! $this->config->checkoutOpen($user)) {
             throw new ActionDenied('checkout_closed');
         }
         if (! $user->isActive()) {
@@ -35,15 +35,24 @@ final class PaymentService
         if (! $user->hasVerifiedEmail()) {
             throw new ActionDenied('email_not_verified');
         }
-        $method = $this->config->method($methodCode) ?? throw new ActionDenied('invalid_method');
+        $trial = StagingTrial::enabled($user, 'buyer');
+        $methods = $trial ? StagingTrial::methods() : $this->config->methods();
+        $method = $methods[$methodCode] ?? throw new ActionDenied('invalid_method');
+        $profile = $trial ? StagingTrial::PROFILE : $this->config->profileName();
         $plan = $this->config->plan();
+        if ($trial) {
+            $plan['version'] = 'trial-180-v1';
+        }
         if (! preg_match('/^[A-Za-z0-9_-]{16,64}$/', $idempotencyKey)) {
             throw new ActionDenied('invalid_request');
         }
 
         try {
-            return DB::transaction(function () use ($user, $methodCode, $method, $plan, $idempotencyKey) {
-                User::query()->whereKey($user->id)->lockForUpdate()->first();
+            return DB::transaction(function () use ($user, $methodCode, $method, $plan, $idempotencyKey, $trial, $profile) {
+                $locked = User::query()->whereKey($user->id)->lockForUpdate()->first();
+                if (! $locked || ! $locked->isActive() || ! $locked->hasVerifiedEmail() || ! $this->config->checkoutOpen($locked)) {
+                    throw new ActionDenied('checkout_closed');
+                }
                 $replay = Order::query()->where('user_id', $user->id)->where('idempotency_key', $idempotencyKey)->first();
                 if ($replay) {
                     return $replay;
@@ -55,8 +64,8 @@ final class PaymentService
                 $snapshot = [
                     'plan' => ['code' => $plan['code'], 'name' => $plan['name'], 'version' => $plan['version'], 'duration_days' => $plan['duration_days']],
                     'method' => ['code' => $methodCode] + $method,
-                    'profile' => $this->config->profileName(),
-                    'synthetic' => $this->config->isSynthetic(),
+                    'profile' => $profile,
+                    'synthetic' => $trial || $this->config->isSynthetic(),
                     'policy_version' => config('novel_helper.policy_version'),
                     'created_at_utc' => now()->utc()->toIso8601String(),
                 ];
@@ -69,7 +78,7 @@ final class PaymentService
                     'plan_name' => $plan['name'],
                     'plan_version' => $plan['version'],
                     'duration_days' => $plan['duration_days'],
-                    'payment_profile' => $this->config->profileName(),
+                    'payment_profile' => $profile,
                     'method_code' => $methodCode,
                     'bank_name' => $method['bank_name'],
                     'account_number' => (string) $method['account_number'],
@@ -142,7 +151,7 @@ final class PaymentService
      */
     public function approve(User $actor, int $orderId, array $s): array
     {
-        if ($this->config->isStagingPreview()) {
+        if (app()->environment('staging') && ! StagingTrial::enabled($actor, 'reviewer')) {
             throw new ActionDenied('checkout_closed');
         }
         if (empty($s['account_checked'])) {
@@ -156,6 +165,10 @@ final class PaymentService
         try {
             return DB::transaction(function () use ($actor, $orderId, $s, $reference) {
                 $order = Order::query()->whereKey($orderId)->lockForUpdate()->first() ?? throw new ActionDenied('not_found');
+                if (app()->environment('staging') && ($order->payment_profile !== StagingTrial::PROFILE
+                    || ! StagingTrial::enabled($order->user, 'buyer'))) {
+                    throw new ActionDenied('checkout_closed');
+                }
                 if ($order->status === Order::APPROVED) {
                     return ['changed' => false, 'grant' => $order->grant];
                 }

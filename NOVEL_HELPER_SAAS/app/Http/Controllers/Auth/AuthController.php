@@ -40,7 +40,7 @@ class AuthController extends Controller
         Auth::login($user);
         $this->startSession($request, $user);
 
-        $mailOk = true;
+        $mailOk = config('mail.default') !== 'log' || \App\Billing\StagingTrial::mailSandbox($user);
         try {
             $user->sendEmailVerificationNotification();
         } catch (\Throwable $e) {

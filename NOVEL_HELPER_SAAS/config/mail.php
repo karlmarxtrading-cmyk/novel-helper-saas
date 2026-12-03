@@ -36,6 +36,7 @@ return [
     */
 
     'mailers' => [
+        'qa_loopback' => ['transport' => 'smtp', 'scheme' => 'smtp', 'host' => '127.0.0.1', 'port' => 25252, 'timeout' => 4],
 
         'smtp' => [
             'transport' => 'smtp',

@@ -39,6 +39,9 @@ class VerificationController extends Controller
             return back()->withErrors(['email' => __('Email verifikasi gagal dikirim karena layanan email bermasalah. Coba lagi nanti atau hubungi bantuan.')]);
         }
 
-        return back()->with('status', __('Tautan verifikasi baru telah dikirim.'));
+        if (config('mail.default') === 'log' && ! \App\Billing\StagingTrial::mailSandbox($request->user())) {
+            return back()->withErrors(['email' => __('Pengiriman email belum tersedia. Hubungi bantuan untuk verifikasi.')]);
+        }
+        return back()->with('status', __('Permintaan verifikasi telah diterima layanan email.'));
     }
 }

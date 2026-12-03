@@ -4,6 +4,7 @@
 <h1>{{ __('Harga') }}</h1>
 @if($stagingPreview)
     @include('partials.staging-prices')
+    @include('partials.support')
 @else
 <section class="card">
     <h2>{{ $plan['name'] }}</h2>

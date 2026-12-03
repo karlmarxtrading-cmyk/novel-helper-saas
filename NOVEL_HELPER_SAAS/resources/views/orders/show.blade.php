@@ -14,7 +14,7 @@
         <dt>{{ __('Nominal') }}</dt><dd><strong data-testid="amount">{{ $order->formattedAmount() }}</strong> ({{ $order->currency }})</dd>
         <dt>{{ __('ID order') }}</dt><dd>{{ $order->public_id }}</dd>
     </dl>
-    <p class="muted">{{ __('Transfer tepat sesuai nominal dan mata uang. Tidak ada konversi kurs otomatis.') }}</p>
+    <p class="muted">{{ __(!empty($order->snapshot['synthetic']) ? 'Cocokkan catatan simulasi dengan nominal pesanan. Rekening simulasi tidak dapat menerima dana.' : 'Transfer tepat sesuai nominal dan mata uang. Tidak ada konversi kurs otomatis.') }}</p>
 </section>
 @if(in_array($order->status, [\App\Models\Order::AWAITING, \App\Models\Order::CLARIFICATION], true))
     @if($order->status === \App\Models\Order::CLARIFICATION && $order->decision_note)

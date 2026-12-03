@@ -4,7 +4,7 @@
 <h1>{{ __('Kebijakan pembayaran') }}</h1>
 <section class="card">
     @if($stagingPreview)
-        <p class="notice warn">{{ __('Staging — pembayaran belum tersedia. Jangan melakukan transfer.') }}</p>
+        <p class="availability">{{ __('edition.offer') }}</p>
     @else
     <ol>
         <li>{{ __('Pilih satu metode transfer. Server membuat order unik dengan snapshot paket, durasi, nominal, mata uang, rekening dan penerima SEBELUM Anda mentransfer.') }}</li>

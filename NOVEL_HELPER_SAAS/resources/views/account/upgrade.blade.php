@@ -8,7 +8,7 @@
 @if($tier === 'premium' && !$stagingPreview)
     <p class="notice ok">{{ __('Premium aktif sampai :d UTC. Pembelian baru akan memperpanjang dari tanggal itu.', ['d' => $endsAt?->utc()->format('Y-m-d H:i')]) }}</p>
 @endif
-@if($stagingPreview)
+@if($stagingPreview && $blockers && ! $openOrder)
     @include('partials.staging-prices')
 @elseif($openOrder)
     <section class="card"><p>{{ __('Anda memiliki order terbuka:') }} <a href="{{ route('orders.show', $openOrder) }}">{{ $openOrder->public_id }}</a> ({{ __('status.'.$openOrder->status) }}).</p></section>

@@ -127,5 +127,16 @@
  "Cuplikan tampilan mode Baca untuk ilustrasi. Ini gambar statis, bukan aplikasi.": "A static excerpt shows how a chapter looks in Read view.",
  "Bab 1 · Hujan Pertama": "Chapter 1 · The First Rain",
  "Hujan turun tanpa permisi di atas atap seng, dan Laras tahu malam itu ia harus memilih…": "Rain fell uninvited on the tin roof, and Laras knew she had to make a choice that night…",
- "Bab 2 · Surat yang Tertunda": "Chapter 2 · The Delayed Letter"
+ "Bab 2 · Surat yang Tertunda": "Chapter 2 · The Delayed Letter",
+    "Verifikasi alamat email": "Verify your email address",
+    "Atur ulang kata sandi": "Reset your password",
+    "Halo, :name.": "Hello, :name.",
+    "Konfirmasikan alamat email untuk akun Novel Helper Anda.": "Please confirm the email address for your Novel Helper account.",
+    "Kami menerima permintaan untuk mengatur ulang kata sandi akun Anda.": "We received a request to reset the password for your account.",
+    "Jika Anda tidak meminta email ini, Anda dapat mengabaikannya.": "If you did not request this email, you can ignore it.",
+    "Permintaan verifikasi telah diterima layanan email.": "The mail service accepted your verification request.",
+    "Pengiriman email belum tersedia. Hubungi bantuan untuk verifikasi.": "Email delivery is currently unavailable. Contact support for verification.",
+    "Simulasikan pencocokan transaksi": "Match the simulated transaction",
+    "Cocokkan catatan simulasi dengan nominal pesanan. Rekening simulasi tidak dapat menerima dana.": "Match the simulated record to the order amount. The simulated account cannot receive funds.",
+    "Saya telah mencocokkan transaksi sintetis untuk pesanan ini.": "I matched the synthetic transaction to this order."
 }
