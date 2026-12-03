@@ -41,7 +41,7 @@ class StudioController extends Controller
         }
 
         $etag = '"'.$entry['sha256'].'"';
-        $headers = $this->studioHeaders($entry) + ['ETag' => $etag];
+        $headers = $this->studioHeaders($request) + ['ETag' => $etag];
         $inm = $request->headers->get('If-None-Match');
         if ($inm !== null && in_array($etag, array_map('trim', explode(',', $inm)), true)) {
             return response('', 304, $headers);
@@ -92,13 +92,15 @@ class StudioController extends Controller
         ];
     }
 
-    private function studioHeaders(array $entry): array
+    private function studioHeaders(Request $request): array
     {
         return [
             // private: no shared/CDN cache may store premium bytes; no-cache: every reuse is re-checked
             // by this gate (304 only after the entitlement check above). The service worker accepts
             // `private` (it stores into this device's own Cache API) but still refuses `no-store`.
-            'Cache-Control' => 'private, no-cache',
+            // Every precached byte is verified against the build manifest, including the HTML shell.
+            'Cache-Control' => $request->isMethod('HEAD') ? 'private, no-store, no-transform' : 'private, no-cache, no-transform',
+            'CDN-Cache-Control' => 'no-store',
             'Vary' => 'Cookie',
             'Content-Security-Policy' => $this->dist->csp(),
             'X-Content-Type-Options' => 'nosniff',

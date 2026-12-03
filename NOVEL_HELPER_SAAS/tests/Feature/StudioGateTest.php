@@ -117,6 +117,8 @@ class StudioGateTest extends TestCase
             $this->assertStringStartsWith($mime, $res->headers->get('Content-Type'), $p);
             $this->assertStringContainsString('private', $res->headers->get('Cache-Control'));
             $this->assertStringContainsString('no-cache', $res->headers->get('Cache-Control'));
+            $this->assertStringContainsString('no-transform', $res->headers->get('Cache-Control'));
+            $res->assertHeader('CDN-Cache-Control', 'no-store');
             $this->assertStringNotContainsString('public', $res->headers->get('Cache-Control'));
             $this->assertSame('Cookie', $res->headers->get('Vary'));
             $this->assertSame('nosniff', $res->headers->get('X-Content-Type-Options'));
@@ -147,6 +149,8 @@ class StudioGateTest extends TestCase
         $premium = $this->premium();
         $this->loginAs($premium, false, false);
         $first = $this->get('/studio/assets/index-ABC123.js')->assertOk();
+        $head = $this->head('/studio/assets/index-ABC123.js')->assertOk();
+        $this->assertStringContainsString('no-store', $head->headers->get('Cache-Control'));
         $etag = $first->headers->get('ETag');
         $this->get('/studio/assets/index-ABC123.js', ['If-None-Match' => $etag])->assertStatus(304);
         foreach (['/studio/assets%2Findex-ABC123.js', '/studio//index.html', '/studio/INDEX.HTML', '/studio/assets/index-ABC123.js.map', '/studio/%2e%2e/.env', '/studio/.env'] as $url) {
