@@ -5,10 +5,12 @@
 @if($from === 'studio')
     <p class="notice warn" role="status">{{ __('Editor Novel Helper hanya tersedia untuk Premium aktif. Akun Anda saat ini: Free.') }}</p>
 @endif
-@if($tier === 'premium')
+@if($tier === 'premium' && !$stagingPreview)
     <p class="notice ok">{{ __('Premium aktif sampai :d UTC. Pembelian baru akan memperpanjang dari tanggal itu.', ['d' => $endsAt?->utc()->format('Y-m-d H:i')]) }}</p>
 @endif
-@if($openOrder)
+@if($stagingPreview)
+    @include('partials.staging-prices')
+@elseif($openOrder)
     <section class="card"><p>{{ __('Anda memiliki order terbuka:') }} <a href="{{ route('orders.show', $openOrder) }}">{{ $openOrder->public_id }}</a> ({{ __('status.'.$openOrder->status) }}).</p></section>
 @elseif($blockers)
     <section class="card">

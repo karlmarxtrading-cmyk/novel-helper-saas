@@ -25,6 +25,7 @@ class AccountController extends Controller
             'staffStudio' => $this->access->hasStaffStudioPermission($user),
             'openOrder' => Order::query()->where('user_id', $user->id)->whereIn('status', Order::OPEN)->latest()->first(),
             'support' => $this->payments->supportContacts(),
+            'stagingPreview' => $this->payments->isStagingPreview(),
         ]);
     }
 
@@ -42,6 +43,7 @@ class AccountController extends Controller
             'blockers' => $this->payments->checkoutBlockers(),
             'synthetic' => $this->payments->isSynthetic(),
             'support' => $this->payments->supportContacts(),
+            'stagingPreview' => $this->payments->isStagingPreview(),
             'openOrder' => Order::query()->where('user_id', $user->id)->whereIn('status', Order::OPEN)->latest()->first(),
             'idempotencyKey' => Str::random(32),
         ]);

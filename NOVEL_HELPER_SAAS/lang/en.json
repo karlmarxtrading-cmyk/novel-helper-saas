@@ -95,5 +95,10 @@
  "Durasi:": "Duration:",
  "BELUM DITETAPKAN Owner": "NOT YET DECIDED by the Owner",
  "BELUM DITETAPKAN": "NOT YET DECIDED",
- "Lanjut": "Continue"
+ "Lanjut": "Continue",
+ "Staging — pembayaran belum tersedia. Jangan melakukan transfer.": "Staging — payments are unavailable. Do not transfer money.",
+ "Ketiga harga berikut adalah alternatif untuk paket yang sama. Setiap harga ditetapkan dalam mata uangnya sendiri.": "These are three alternatives for the same plan. Each price is fixed in its own currency.",
+ "Referensi rekening": "Account reference",
+ "Bantuan melalui WhatsApp": "WhatsApp support",
+ "Jangan mengirim kata sandi, kode MFA, atau isi naskah melalui WhatsApp.": "Never send passwords, MFA codes or manuscript content through WhatsApp."
 }

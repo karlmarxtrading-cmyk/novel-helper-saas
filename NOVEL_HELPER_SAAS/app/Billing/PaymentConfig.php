@@ -44,6 +44,11 @@ final class PaymentConfig
         return (bool) ($this->profile()['synthetic'] ?? false);
     }
 
+    public function isStagingPreview(): bool
+    {
+        return app()->environment('staging') && $this->profileName() === 'DYNANCA_CANON';
+    }
+
     /**
      * Every reason checkout is closed. Empty array = customers may create orders.
      * @return list<string>
@@ -51,7 +56,7 @@ final class PaymentConfig
     public function checkoutBlockers(): array
     {
         $reasons = [];
-        if (! config('novel_helper.payments_enabled')) {
+        if (! config('novel_helper.payments_enabled') || $this->isStagingPreview()) {
             $reasons[] = 'payments_disabled';
         }
         if (! config('novel_helper.profiles.'.$this->profileName()) || $this->methods() === []) {

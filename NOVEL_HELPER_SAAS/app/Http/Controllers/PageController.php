@@ -15,6 +15,7 @@ class PageController extends Controller
             'plan' => $this->payments->plan(),
             'methods' => $this->payments->methods(),
             'support' => $this->payments->supportContacts(),
+            'stagingPreview' => $this->payments->isStagingPreview(),
             'checkoutOpen' => $this->payments->checkoutOpen(),
             'profile' => $this->payments->profileName(),
             'synthetic' => $this->payments->isSynthetic(),

@@ -5,13 +5,16 @@ namespace App\Billing;
 final class Money
 {
     /** Integer minor units only; never floats, never automatic FX conversion. */
-    public static function format(int $minor, string $currency, int $scale): string
+    public static function format(int $minor, string $currency, int $scale, string $locale = 'id'): string
     {
         $major = intdiv($minor, 10 ** $scale);
         $fraction = $scale > 0 ? str_pad((string) ($minor % (10 ** $scale)), $scale, '0', STR_PAD_LEFT) : '';
 
+        $decimal = $locale === 'en' ? '.' : ',';
+        $group = $locale === 'en' ? ',' : '.';
+
         return match ($currency) {
-            'IDR' => 'Rp'.number_format($major, 0, ',', '.').($scale ? ','.$fraction : '').' IDR',
+            'IDR' => 'Rp'.number_format($major, 0, $decimal, $group).($scale ? $decimal.$fraction : '').' IDR',
             default => $currency.' '.number_format($major, 0, '.', ',').($scale && (int) $fraction !== 0 ? '.'.$fraction : ''),
         };
     }

@@ -2,6 +2,9 @@
 @section('title', __('Harga'))
 @section('content')
 <h1>{{ __('Harga') }}</h1>
+@if($stagingPreview)
+    @include('partials.staging-prices')
+@else
 <section class="card">
     <h2>{{ $plan['name'] }}</h2>
     <p>{{ __('Satu paket: akses editor Novel Helper selama masa Premium aktif. Transfer bank manual, prabayar, tanpa debit otomatis.') }}</p>
@@ -23,4 +26,5 @@
     <p><a class="btn" href="{{ auth()->check() ? route('upgrade') : route('register') }}">{{ __('Lanjut') }}</a></p>
 </section>
 <p class="muted">{{ __('Suspend akun oleh pengelola mencabut Premium dan menjadikan akses Free; lihat Ketentuan.') }}</p>
+@endif
 @endsection

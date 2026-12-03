@@ -54,6 +54,41 @@ class BillingTest extends TestCase
         $this->app['env'] = 'testing';
     }
 
+    public function test_staging_prices_and_support_are_read_only_in_both_languages(): void
+    {
+        $this->enableCanonPaymentsForTest();
+        config(['novel_helper.plan.duration_days' => 180, 'novel_helper.payments_enabled' => false]);
+        $user = User::factory()->create();
+        $this->loginAs($user, false, false);
+        $this->app['env'] = 'staging';
+
+        foreach (['id' => ['Rp200.000', '180 hari'], 'en' => ['Rp200,000', '180 days']] as $lang => [$amount, $duration]) {
+            foreach (['/pricing', '/account/upgrade'] as $path) {
+                $this->get($path.'?lang='.$lang)->assertOk()->assertSee($amount)->assertSee('NZD 20')
+                    ->assertSee($duration)->assertSee('8705485387')->assertSee('553-088-7962')
+                    ->assertSee('06-0323-0820265-00')->assertDontSee('name="method"', false);
+            }
+            $this->get('/support?lang='.$lang)->assertOk()->assertSee('href="https://wa.me/628978197222"', false)
+                ->assertSee('href="https://wa.me/64223079076"', false);
+        }
+
+        $csrf = str_repeat('c', 40);
+        foreach ([false, true] as $flag) {
+            config(['novel_helper.payments_enabled' => $flag]);
+            $this->assertFalse(app(PaymentConfig::class)->checkoutOpen());
+            $this->withSession(['_token' => $csrf])->post('/orders', ['_token' => $csrf, 'method' => 'bca-malvin-gandi', 'idempotency_key' => str_repeat('s', 32), 'accept_terms' => 1])
+                ->assertSessionHasErrors('action');
+        }
+        try {
+            $this->pay()->approve($user, 0, ['account_checked' => true]);
+            $this->fail('Staging preview accepted a settlement request.');
+        } catch (ActionDenied $e) {
+            $this->assertSame('checkout_closed', $e->reason);
+        }
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseCount('settlements', 0);
+    }
+
     public function test_S31_dynanca_canon_data_is_exact_and_strings(): void
     {
         $p = config('novel_helper.profiles.DYNANCA_CANON');
@@ -148,7 +183,7 @@ class BillingTest extends TestCase
 
     public function test_S27_approve_once_atomic_utc_and_replay_is_idempotent(): void
     {
-        $this->enableSyntheticPayments(30);
+        $this->enableSyntheticPayments(180);
         $this->travelTo(now()->utc()->setTime(10, 0));
         $admin = User::factory()->admin()->withMfa()->create();
         $u = User::factory()->create();
@@ -159,7 +194,7 @@ class BillingTest extends TestCase
         $grant = AccessGrant::sole();
         $this->assertSame($o->id, $grant->order_id);
         $this->assertTrue($grant->starts_at->equalTo(now()));
-        $this->assertTrue($grant->ends_at->equalTo(now()->addDays(30)));
+        $this->assertTrue($grant->ends_at->equalTo(now()->addDays(180)));
         $this->assertSame(Order::APPROVED, $o->fresh()->status);
         $this->assertSame('premium', app(AccessService::class)->effectiveTier($u));
         $this->assertDatabaseHas('audit_logs', ['action' => 'payment.approve', 'target_id' => $u->id]);
@@ -178,7 +213,7 @@ class BillingTest extends TestCase
 
     public function test_S28_one_transfer_cannot_pay_two_orders_and_renewal_keeps_remaining_time(): void
     {
-        $this->enableSyntheticPayments(30);
+        $this->enableSyntheticPayments(180);
         $admin = User::factory()->admin()->create();
         $u = User::factory()->create();
         $v = User::factory()->create();
@@ -201,8 +236,8 @@ class BillingTest extends TestCase
         $this->pay()->approve($admin, $o3->id, $this->settle($o3, ['bank_reference' => 'TRX-RENEW']));
         $second = AccessGrant::where('order_id', $o3->id)->sole();
         $this->assertTrue($second->starts_at->equalTo($first->ends_at));
-        $this->assertTrue($second->ends_at->equalTo($first->ends_at->copy()->addDays(30)));
-        $this->assertTrue(app(AccessService::class)->premiumEndsAt($u)->equalTo($first->ends_at->copy()->addDays(30)));
+        $this->assertTrue($second->ends_at->equalTo($first->ends_at->copy()->addDays(180)));
+        $this->assertTrue(app(AccessService::class)->premiumEndsAt($u)->equalTo($first->ends_at->copy()->addDays(180)));
     }
 
     public function test_S29_wrong_amount_currency_or_date_never_grants(): void

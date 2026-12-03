@@ -142,6 +142,9 @@ final class PaymentService
      */
     public function approve(User $actor, int $orderId, array $s): array
     {
+        if ($this->config->isStagingPreview()) {
+            throw new ActionDenied('checkout_closed');
+        }
         if (empty($s['account_checked'])) {
             throw new ActionDenied('settlement_not_verified');
         }
