@@ -151,9 +151,6 @@ final class PaymentService
      */
     public function approve(User $actor, int $orderId, array $s): array
     {
-        if (app()->environment('staging') && ! StagingTrial::enabled($actor, 'reviewer')) {
-            throw new ActionDenied('checkout_closed');
-        }
         if (empty($s['account_checked'])) {
             throw new ActionDenied('settlement_not_verified');
         }
@@ -165,16 +162,6 @@ final class PaymentService
         try {
             return DB::transaction(function () use ($actor, $orderId, $s, $reference) {
                 $order = Order::query()->whereKey($orderId)->lockForUpdate()->first() ?? throw new ActionDenied('not_found');
-                if (app()->environment('staging') && ($order->payment_profile !== StagingTrial::PROFILE
-                    || ! StagingTrial::enabled($order->user, 'buyer'))) {
-                    throw new ActionDenied('checkout_closed');
-                }
-                if ($order->status === Order::APPROVED) {
-                    return ['changed' => false, 'grant' => $order->grant];
-                }
-                if (! $order->isOpen()) {
-                    throw new ActionDenied('order_not_open');
-                }
                 $ids = array_values(array_unique(array_filter([$actor->id, $order->user_id])));
                 $users = User::query()->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
                 $actor = $users->get($actor->id);
@@ -182,11 +169,15 @@ final class PaymentService
                     throw new ActionDenied('not_staff');
                 }
                 $customer = $users->get($order->user_id) ?? throw new ActionDenied('customer_missing');
-                if ($customer->id === $actor->id) {
-                    throw new ActionDenied('self_action');
-                }
                 if (! $customer->isActive()) {
                     throw new ActionDenied('customer_suspended');
+                }
+                $this->authorizeDecision($actor, $order, $customer);
+                if ($order->status === Order::APPROVED) {
+                    return ['changed' => false, 'grant' => $order->grant];
+                }
+                if (! $order->isOpen()) {
+                    throw new ActionDenied('order_not_open');
                 }
                 // The settlement must match the frozen order snapshot exactly — no FX, no tolerance.
                 $amount = Money::parse((string) $s['amount'], $order->currency_scale);
@@ -262,6 +253,19 @@ final class PaymentService
         return $this->decide($actor, $orderId, Order::CLARIFICATION, $note, 'payment.clarify');
     }
 
+    private function authorizeDecision(User $actor, Order $order, ?User $customer): void
+    {
+        if ($actor->id === $order->user_id) {
+            throw new ActionDenied('self_action');
+        }
+        if ($order->payment_profile === StagingTrial::PROFILE || StagingTrial::isolated($actor)) {
+            if ($order->payment_profile !== StagingTrial::PROFILE || ! StagingTrial::enabled($actor, 'reviewer')
+                || ! StagingTrial::enabled($customer, 'buyer')) {
+                throw new ActionDenied('not_staff');
+            }
+        }
+    }
+
     private function decide(User $actor, int $orderId, string $status, string $reason, string $action): Order
     {
         if (mb_strlen(trim($reason)) < 5) {
@@ -274,6 +278,7 @@ final class PaymentService
             if (! $actor || ! $actor->isStaff() || ! $actor->isActive()) {
                 throw new ActionDenied('not_staff');
             }
+            $this->authorizeDecision($actor, $order, $order->user);
             if (! $order->isOpen()) {
                 throw new ActionDenied('order_not_open');
             }

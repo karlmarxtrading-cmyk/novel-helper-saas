@@ -4,7 +4,8 @@
 <h1>{{ __('Kebijakan pembayaran') }}</h1>
 <section class="card">
     @if($stagingPreview)
-        <p class="availability">{{ __('edition.offer') }}</p>
+        <p class="availability">{{ __($checkoutOpen ? 'business.offer' : 'business.closed') }}</p>
+    @if($checkoutOpen)<p>{{ __('business.activateHelp', ['days' => $plan['duration_days']]) }}</p><p>{{ __('business.renew') }}</p>@endif
     @else
     <ol>
         <li>{{ __('Pilih satu metode transfer. Server membuat order unik dengan snapshot paket, durasi, nominal, mata uang, rekening dan penerima SEBELUM Anda mentransfer.') }}</li>

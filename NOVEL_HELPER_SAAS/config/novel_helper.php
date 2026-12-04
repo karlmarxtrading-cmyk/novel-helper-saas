@@ -15,7 +15,7 @@ return [
 
     'product_name' => env('PRODUCT_NAME', 'Novel Helper'),
 
-    // Real-money switch. Default FALSE. See App\Billing\PaymentConfig::checkoutBlockers().
+    // Opens creation of manual transfer requests. Staff verify settlement separately. Default FALSE. See App\Billing\PaymentConfig::checkoutBlockers().
     'payments_enabled' => (bool) env('PAYMENTS_ENABLED', false),
 
     // Required (non-empty) before payments may open in production: a reference to the

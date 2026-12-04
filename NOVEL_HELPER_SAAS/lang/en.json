@@ -138,5 +138,21 @@
     "Pengiriman email belum tersedia. Hubungi bantuan untuk verifikasi.": "Email delivery is currently unavailable. Contact support for verification.",
     "Simulasikan pencocokan transaksi": "Match the simulated transaction",
     "Cocokkan catatan simulasi dengan nominal pesanan. Rekening simulasi tidak dapat menerima dana.": "Match the simulated record to the order amount. The simulated account cannot receive funds.",
-    "Saya telah mencocokkan transaksi sintetis untuk pesanan ini.": "I matched the synthetic transaction to this order."
+    "Saya telah mencocokkan transaksi sintetis untuk pesanan ini.": "I matched the synthetic transaction to this order.",
+ "Profil": "Profile",
+ "Nominal diterima": "Amount received",
+ "ID transaksi pada mutasi bank": "Transaction reference on the bank statement",
+ "Waktu dana masuk (UTC)": "Time received (UTC)",
+ "Pesan untuk pelanggan": "Message to the customer",
+ "Mata uang diterima": "Currency received",
+ "Catatan (opsional)": "Note (optional)",
+ "Diklaim pelanggan": "Customer confirmation",
+ "Ketentuan layanan": "Terms of service",
+ "Refund, biaya, pajak, identitas usaha": "Refunds, fees, taxes and business information",
+ "Pelanggan": "Customer",
+ "Dibuat": "Created",
+ "Order dibatalkan.": "Request cancelled.",
+ "Order ditolak.": "Request rejected.",
+ "Kembali ke akun": "Back to account",
+ "Disetujui. Premium aktif sampai :end (UTC).": "Approved. Premium is active until :end (UTC)."
 }

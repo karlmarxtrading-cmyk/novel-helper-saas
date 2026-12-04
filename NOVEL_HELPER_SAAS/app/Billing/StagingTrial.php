@@ -29,7 +29,9 @@ final class StagingTrial
 
     public static function mailSandbox(User $user): bool
     {
-        return self::isolated($user) && Cache::get('novel-helper:mail-trial:'.hash('sha256', $user->email)) === true;
+        $mailFixture = app()->environment('staging') && $user->exists && str_ends_with($user->email, '@writer-test.invalid');
+
+        return (self::isolated($user) || $mailFixture) && Cache::get('novel-helper:mail-trial:'.hash('sha256', $user->email)) === true;
     }
 
     public static function methods(): array

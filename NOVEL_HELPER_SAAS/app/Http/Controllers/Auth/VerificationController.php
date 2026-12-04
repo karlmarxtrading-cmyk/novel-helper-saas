@@ -19,8 +19,10 @@ class VerificationController extends Controller
         if ((string) $user->getKey() !== $id || ! hash_equals(sha1($user->getEmailForVerification()), $hash)) {
             abort(403);
         }
-        if (! $user->hasVerifiedEmail()) {
-            $user->markEmailAsVerified();
+        $changed = $user->newQuery()->whereKey($user->getKey())->whereNull('email_verified_at')
+            ->update(['email_verified_at' => now()]);
+        if (! $changed) {
+            return response()->view('auth.verified', [], 410);
         }
 
         return redirect()->route('account')->with('status', __('Email terverifikasi.'));

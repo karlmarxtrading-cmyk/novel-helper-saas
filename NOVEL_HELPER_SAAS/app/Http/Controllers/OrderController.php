@@ -25,7 +25,7 @@ class OrderController extends Controller
         ]);
         $order = $this->payments->createOrder($request->user(), $data['method'], $data['idempotency_key']);
 
-        return redirect()->route('orders.show', $order);
+        return $request->input('return_to') === 'upgrade' ? redirect()->route('upgrade') : redirect()->route('orders.show', $order);
     }
 
     public function show(Request $request, Order $order)
@@ -40,7 +40,7 @@ class OrderController extends Controller
         $this->own($request, $order);
         $this->payments->claim($request->user(), $order);
 
-        return redirect()->route('orders.show', $order)->with('status', __('Terima kasih. Status: menunggu verifikasi dana oleh Admin. Premium BELUM aktif sampai dana dicocokkan.'));
+        return ($request->input('return_to') === 'upgrade' ? redirect()->route('upgrade') : redirect()->route('orders.show', $order))->with('status', __('Terima kasih. Status: menunggu verifikasi dana oleh Admin. Premium BELUM aktif sampai dana dicocokkan.'));
     }
 
     public function cancel(Request $request, Order $order)

@@ -36,7 +36,7 @@ class BillingTest extends TestCase
         $this->assertContains('payments_disabled', app(PaymentConfig::class)->checkoutBlockers());
         $this->assertContains('duration_not_decided', app(PaymentConfig::class)->checkoutBlockers());
         $u = User::factory()->create();
-        $this->loginAs($u, false, false)->get('/account/upgrade')->assertOk()->assertSee('Pembayaran belum dibuka')->assertDontSee('Buat order');
+        $this->loginAs($u, false, false)->get('/account/upgrade')->assertOk()->assertSee(__('business.closed'))->assertDontSee('name="method"', false);
         $this->post('/orders', ['method' => 'bca-malvin-gandi', 'idempotency_key' => str_repeat('k', 32), 'accept_terms' => 1])->assertSessionHasErrors('action');
         $this->assertSame(0, Order::count());
         // Config file never defaults to a duration (no 370 copied from another product).
@@ -54,7 +54,7 @@ class BillingTest extends TestCase
         $this->app['env'] = 'testing';
     }
 
-    public function test_staging_prices_and_support_are_read_only_in_both_languages(): void
+    public function test_staging_uses_the_order_switch_and_persists_normal_customer_requests(): void
     {
         $this->enableCanonPaymentsForTest();
         config(['novel_helper.plan.duration_days' => 180, 'novel_helper.payments_enabled' => false]);
@@ -74,19 +74,17 @@ class BillingTest extends TestCase
         }
 
         $csrf = str_repeat('c', 40);
-        foreach ([false, true] as $flag) {
-            config(['novel_helper.payments_enabled' => $flag]);
-            $this->assertFalse(app(PaymentConfig::class)->checkoutOpen());
-            $this->withSession(['_token' => $csrf])->post('/orders', ['_token' => $csrf, 'method' => 'bca-malvin-gandi', 'idempotency_key' => str_repeat('s', 32), 'accept_terms' => 1])
-                ->assertSessionHasErrors('action');
-        }
-        try {
-            $this->pay()->approve($user, 0, ['account_checked' => true]);
-            $this->fail('Staging preview accepted a settlement request.');
-        } catch (ActionDenied $e) {
-            $this->assertSame('checkout_closed', $e->reason);
-        }
-        $this->assertDatabaseCount('orders', 0);
+        $request = ['_token' => $csrf, 'method' => 'bca-malvin-gandi', 'idempotency_key' => str_repeat('s', 32), 'accept_terms' => 1, 'return_to' => 'upgrade'];
+        $this->withSession(['_token' => $csrf])->post('/orders', $request)->assertSessionHasErrors('action');
+        config(['novel_helper.payments_enabled' => true]);
+        $this->assertTrue(app(PaymentConfig::class)->checkoutOpen($user));
+        $this->post('/orders', $request)->assertRedirect(route('upgrade'));
+        $this->post('/orders', $request)->assertRedirect(route('upgrade'));
+        $order = Order::sole();
+        $this->assertSame('DYNANCA_CANON', $order->payment_profile);
+        $this->assertFalse($order->snapshot['synthetic']);
+        $this->get('/account/upgrade')->assertOk()->assertSee($order->public_id)->assertSee('wa.me/628978197222?text=')->assertSee('wa.me/64223079076?text=');
+        $this->get('/account')->assertOk()->assertSee($order->public_id)->assertSee('Free');
         $this->assertDatabaseCount('settlements', 0);
     }
 
@@ -323,7 +321,7 @@ class BillingTest extends TestCase
         $this->get('/admin/users?role=admin')->assertSee($admin->email)->assertDontSee('premium@example.test');
         $o = $this->pay()->createOrder(User::factory()->create(), 'test-bank-idr', str_repeat('6', 32));
         $this->get('/admin/payments')->assertSee($o->public_id);
-        $this->get('/admin')->assertOk()->assertSee('PAYMENTS_ENABLED');
+        $this->get('/admin')->assertOk()->assertSee(__('business.queue'));
         $this->get('/admin/audit')->assertOk();
     }
 

@@ -57,8 +57,28 @@ class Order extends Model
         return in_array($this->status, self::OPEN, true);
     }
 
+    public function scopeForReview($query, User $actor)
+    {
+        if (\App\Billing\StagingTrial::isolated($actor)) {
+            return $query->where('payment_profile', \App\Billing\StagingTrial::PROFILE);
+        }
+
+        return $query;
+    }
+
+    public function whatsappUrl(array $contact): string
+    {
+        $text = __('business.message', [
+            'reference' => $this->public_id,
+            'method' => $this->bank_name.' — '.$this->recipient_name,
+            'amount' => $this->formattedAmount(),
+        ]);
+
+        return $contact['url'].'?'.http_build_query(['text' => $text], '', '&', PHP_QUERY_RFC3986);
+    }
+
     public function formattedAmount(): string
     {
-        return \App\Billing\Money::format($this->amount_minor, $this->currency, $this->currency_scale);
+        return \App\Billing\Money::format($this->amount_minor, $this->currency, $this->currency_scale, app()->getLocale());
     }
 }

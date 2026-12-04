@@ -59,7 +59,7 @@ final class PaymentConfig
     {
         $reasons = [];
         $trial = StagingTrial::enabled($buyer, 'buyer');
-        $enabled = app()->environment('staging') ? $trial : config('novel_helper.payments_enabled');
+        $enabled = StagingTrial::isolated($buyer) ? $trial : config('novel_helper.payments_enabled');
         if (! $enabled) {
             $reasons[] = 'payments_disabled';
         }

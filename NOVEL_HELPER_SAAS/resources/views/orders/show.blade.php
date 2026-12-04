@@ -32,5 +32,6 @@
 @if($order->isOpen())
     <form method="POST" action="{{ route('orders.cancel', $order) }}">@csrf<button class="linklike" type="submit">{{ __('Batalkan order ini') }}</button></form>
 @endif
+@include('partials.request-reference')
 @include('partials.support')
 @endsection

@@ -53,6 +53,18 @@ class ManualTrialTest extends TestCase
         $this->assertFalse($service->approve($reviewer,$order->id,$data)['changed']);
         $this->assertDatabaseCount('settlements',1);
         $this->assertSame('premium',app(AccessService::class)->effectiveTier($buyer));
+        config(['novel_helper.payments_enabled' => true]);
+        $normal = $service->createOrder($outsider, 'bca-mursofi', str_repeat('n', 32));
+        $this->assertSame('DYNANCA_CANON', $normal->payment_profile);
+        $this->assertFalse(Order::query()->forReview($reviewer)->whereKey($normal->id)->exists());
+        try {
+            $service->approve($reviewer, $normal->id, $data);
+            $this->fail('A trial reviewer accessed a customer request');
+        } catch (ActionDenied $e) {
+            $this->assertSame('not_staff', $e->reason);
+        }
+        $this->assertDatabaseCount('settlements', 1);
+        $this->assertSame('free', app(AccessService::class)->effectiveTier($outsider));
         Cache::forget('novel-helper:manual-trial:'.$buyer->id);
         $this->assertFalse($cfg->checkoutOpen($buyer));
     }

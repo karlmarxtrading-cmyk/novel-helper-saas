@@ -15,10 +15,10 @@
         <dd>{{ __('Data browser terikat pada alamat situs dan perangkat. Ekspor cadangan .novelproject dari editor lama, lalu impor di editor baru. Tidak ada sinkronisasi cloud.') }}</dd>
         <dt>{{ __('Saya memakai komputer bersama.') }}</dt>
         <dd>{{ __('Keluar dari akun TIDAK menghapus naskah di browser itu, dan akun lain di profil browser yang sama dapat melihat pustaka lokal yang sama saat membuka editor. Gunakan profil browser terpisah, ekspor cadangan, lalu hapus data situs secara manual bila perlu.') }}</dd>
-        @unless($stagingPreview)
+        @if($checkoutOpen || !$stagingPreview)
         <dt>{{ __('Saya sudah transfer, kapan Premium aktif?') }}</dt>
         <dd>{{ __('Setelah Admin mencocokkan dana yang benar-benar masuk pada rekening tujuan. Tombol “Saya sudah bayar”, screenshot, atau WhatsApp saja tidak mengaktifkan Premium.') }}</dd>
-        @endunless
+        @endif
     </dl>
 </section>
 @endsection

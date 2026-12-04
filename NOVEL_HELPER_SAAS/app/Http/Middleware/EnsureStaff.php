@@ -27,7 +27,10 @@ class EnsureStaff
         if (\App\Billing\StagingTrial::isolated($user)) {
             $order = $request->route('order');
             $review = \App\Billing\StagingTrial::enabled($user, 'reviewer');
-            $allowed = $request->is('admin/reauth') || ($request->routeIs('admin.payments.*')
+            if ($review && $request->routeIs('admin.dashboard')) {
+                return redirect()->route('admin.payments.index');
+            }
+            $allowed = $request->routeIs('admin.payments.index') || $request->is('admin/reauth') || ($request->routeIs('admin.payments.*')
                 && $order instanceof \App\Models\Order && $order->payment_profile === \App\Billing\StagingTrial::PROFILE
                 && \App\Billing\StagingTrial::enabled($order->user, 'buyer'));
             abort_unless($review && $allowed, 403);

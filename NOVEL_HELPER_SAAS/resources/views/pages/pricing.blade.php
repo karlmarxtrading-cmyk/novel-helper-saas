@@ -4,6 +4,7 @@
 <h1>{{ __('Harga') }}</h1>
 @if($stagingPreview)
     @include('partials.staging-prices')
+    @if($checkoutOpen)<a class="btn" href="{{ auth()->check() ? route('upgrade') : route('register') }}">{{ __('business.request') }} →</a>@endif
     @include('partials.support')
 @else
 <section class="card">

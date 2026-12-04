@@ -10,6 +10,10 @@ final class AccountMail
 {
     public static function message(User $user, string $url, bool $verification): MailMessage
     {
+        $sandbox = StagingTrial::mailSandbox($user);
+        if (! $sandbox && config('mail.default') === 'log') {
+            throw new \RuntimeException('An outbound mail transport is required.');
+        }
         $label = $verification ? __('Verifikasi alamat email') : __('Atur ulang kata sandi');
         $mail = (new MailMessage)->subject($label.' · Novel Helper')
             ->greeting(__('Halo, :name.', ['name' => $user->name]))
@@ -17,7 +21,7 @@ final class AccountMail
             ->action($label, $url)
             ->line(__('Jika Anda tidak meminta email ini, Anda dapat mengabaikannya.'))
             ->salutation('Novel Helper');
-        if (StagingTrial::mailSandbox($user)) {
+        if ($sandbox) {
             $mail->mailer('qa_loopback')->from('no-reply@novel.laravel.cloud', 'Novel Helper');
         }
         return $mail;

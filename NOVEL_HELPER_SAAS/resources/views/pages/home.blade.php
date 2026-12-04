@@ -22,7 +22,7 @@
 @endif
 <section class="chapter faq"><div><p class="eyebrow">{{ __('Bantuan') }}</p><h2>{{ __('edition.faq') }}</h2></div>
 <div>@foreach([['faq1','faq1a'],['faq2','backupBody'],['privacy','privacyBody'],['faq3','faq3a']] as [$q,$answer])<details><summary>{{ __('edition.'.$q) }}</summary><p>{{ __('edition.'.$answer) }}</p></details>@endforeach
-@if($stagingPreview)<details><summary>{{ __('edition.faq4') }}</summary><p>{{ __('edition.faq4a') }}</p></details>@endif</div></section>
+@if($stagingPreview)<details><summary>{{ __('business.faq') }}</summary><p>{{ __($checkoutOpen ? 'business.offer' : 'business.closed') }}</p></details>@endif</div></section>
 @include('partials.support')
 <dialog id="media-dialog" aria-label="{{ __('edition.enlarge') }}"><form method="dialog"><button class="btn small">{{ __('edition.close') }} ×</button></form><img alt=""></dialog>
 @endsection

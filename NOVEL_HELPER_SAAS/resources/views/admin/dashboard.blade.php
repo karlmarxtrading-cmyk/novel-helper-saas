@@ -8,9 +8,6 @@
     <div class="card stat"><span>{{ __('Premium aktif') }}</span><strong>{{ $premium }}</strong></div>
     <div class="card stat"><span>{{ __('Pembayaran menunggu') }}</span><strong>{{ $pending }}</strong></div>
 </div>
-<section class="card">
-    <h2>{{ __('Status pembayaran') }}</h2>
-    <p>PAYMENTS_ENABLED = <strong>{{ $paymentsEnabled ? 'true' : 'false' }}</strong> · {{ __('profil') }} {{ config('novel_helper.payment_profile') }}</p>
-    @if($blockers)<ul>@foreach($blockers as $b)<li>{{ __('blocker.'.$b) }}</li>@endforeach</ul>@endif
-</section>
+<section class="card"><h2>{{ __('business.queue') }}</h2><p>{{ __('business.queueHelp') }}</p>
+    <a class="btn" href="{{ route('admin.payments.index') }}">{{ __('business.queue') }} →</a></section>
 @endsection

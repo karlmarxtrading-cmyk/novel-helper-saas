@@ -1,43 +1,55 @@
 @extends('layouts.app')
-@section('title', __('Upgrade ke Premium'))
+@section('title', __('business.request'))
 @section('content')
-<h1>{{ __('Premium') }}</h1>
-@if($from === 'studio')
-    <p class="notice warn" role="status">{{ __('Editor Novel Helper hanya tersedia untuk Premium aktif. Akun Anda saat ini: Free.') }}</p>
-@endif
-@if($tier === 'premium' && !$stagingPreview)
-    <p class="notice ok">{{ __('Premium aktif sampai :d UTC. Pembelian baru akan memperpanjang dari tanggal itu.', ['d' => $endsAt?->utc()->format('Y-m-d H:i')]) }}</p>
-@endif
-@if($stagingPreview && $blockers && ! $openOrder)
-    @include('partials.staging-prices')
-@elseif($openOrder)
-    <section class="card"><p>{{ __('Anda memiliki order terbuka:') }} <a href="{{ route('orders.show', $openOrder) }}">{{ $openOrder->public_id }}</a> ({{ __('status.'.$openOrder->status) }}).</p></section>
-@elseif($blockers)
-    <section class="card">
-        <p class="notice warn">{{ __('Pembayaran belum dibuka. Belum ada transaksi yang dapat dibuat.') }}</p>
-        <ul class="muted">@foreach($blockers as $b)<li>{{ __('blocker.'.$b) }}</li>@endforeach</ul>
-    </section>
+<header class="desk-heading"><p class="eyebrow">Novel Helper Premium</p>
+    <h1>{{ __('business.request') }}</h1><p>{{ __('business.intro', ['days' => $plan['duration_days']]) }}</p>
+    @if($from === 'studio')<p class="notice">{{ __('Editor Novel Helper hanya tersedia untuk Premium aktif. Akun Anda saat ini: Free.') }}</p>@endif
+    @if($tier === 'premium')<p>{{ __('edition.active') }} {{ $endsAt?->utc()->format('Y-m-d H:i') }} UTC.</p>@endif
+</header>
+@if($blockers && !$openOrder)
+    @include('partials.staging-prices', ['checkoutOpen' => false])
 @else
-    <section class="card">
-        <h2>{{ $plan['name'] }} — {{ $plan['duration_days'] }} {{ __('hari') }}</h2>
-        @if($synthetic)<p class="tag warn">{{ __('Profil UJI SINTETIS: jangan transfer uang nyata.') }}</p>@endif
-        @unless($user->hasVerifiedEmail())
-            <p class="notice warn">{{ __('Verifikasi email Anda terlebih dahulu untuk membuat order.') }}</p>
-        @endunless
-        <form method="POST" action="{{ route('orders.store') }}">
-            @csrf
-            <input type="hidden" name="idempotency_key" value="{{ $idempotencyKey }}">
-            <fieldset>
-                <legend>{{ __('Pilih SATU metode transfer') }}</legend>
-                @foreach($methods as $code => $m)
-                    <label class="radio"><input type="radio" name="method" value="{{ $code }}" required @checked($loop->first)>
-                        {{ $m['label'] }} — <strong>{{ \App\Billing\Money::format($m['amount_minor'], $m['currency'], $m['currency_scale']) }}</strong></label>
-                @endforeach
-            </fieldset>
-            <label class="radio"><input type="checkbox" name="accept_terms" value="1" required> {{ __('Saya telah membaca Ketentuan dan Kebijakan pembayaran, termasuk aturan Suspend dan batas salinan offline.') }}</label>
-            <button class="btn" type="submit">{{ __('Buat order') }}</button>
-        </form>
+<div class="request-grid">
+    <section class="desk-card"><p class="step">01 / 03</p><h2>{{ __('business.chooseBank') }}</h2>
+        @if($openOrder)
+            <div class="bank-option chosen"><strong>{{ $openOrder->bank_name }} — {{ $openOrder->recipient_name }}</strong>
+            <code>{{ $openOrder->account_number }}</code><span>{{ $openOrder->formattedAmount() }}</span></div>
+        @else
+        <fieldset class="banks"><legend class="sr-only">{{ __('Pilih SATU metode transfer') }}</legend>
+            @foreach($methods as $code => $m)<label class="bank-option">
+                <input form="request-premium" type="radio" name="method" value="{{ $code }}" required @checked(old('method', array_key_first($methods)) === $code)>
+                <span><strong>{{ $m['label'] }}</strong><code>{{ $m['account_number'] }}</code>
+                <span>{{ \App\Billing\Money::format($m['amount_minor'], $m['currency'], $m['currency_scale'], app()->getLocale()) }}</span></span>
+            </label>@endforeach
+        </fieldset>
+        @endif
+        <p class="muted small">{{ $synthetic ? __('Profil UJI SINTETIS: jangan transfer uang nyata.') : __('business.exact') }}</p>
     </section>
+    <section class="desk-card request-card"><p class="step">02 / 03</p><h2>{{ __('business.record') }}</h2>
+        @if($openOrder)
+            @include('partials.request-reference', ['order' => $openOrder])
+            @if($openOrder->decision_note)<p>{{ $openOrder->decision_note }}</p>@endif
+            @if($openOrder->status !== \App\Models\Order::PENDING)
+                <form method="POST" action="{{ route('orders.claim', $openOrder) }}">@csrf<input type="hidden" name="return_to" value="upgrade"><button class="btn ghost">{{ __('Saya sudah bayar') }}</button></form>
+            @endif
+            <form method="POST" action="{{ route('orders.cancel', $openOrder) }}">@csrf<button class="linklike">{{ __('Batalkan order ini') }}</button></form>
+        @elseif(!$user->hasVerifiedEmail())
+            <p>{{ __('Verifikasi email Anda terlebih dahulu untuk membuat order.') }}</p>
+            <form method="POST" action="{{ route('verification.send') }}">@csrf<button class="btn">{{ __('Kirim ulang tautan') }}</button></form>
+        @else
+            <p>{{ __('business.recordHelp') }}</p>
+            <form id="request-premium" method="POST" action="{{ route('orders.store') }}">@csrf
+                <input type="hidden" name="idempotency_key" value="{{ $idempotencyKey }}"><input type="hidden" name="return_to" value="upgrade">
+                <label class="radio"><input type="checkbox" name="accept_terms" value="1" required><span>{{ __('business.accept') }} <a href="{{ route('terms') }}">{{ __('Ketentuan') }}</a> &amp; <a href="{{ route('payment-policy') }}">{{ __('Kebijakan pembayaran') }}</a>.</span></label>
+                <button class="btn">{{ __('business.submit') }}</button>
+            </form>
+        @endif
+    </section>
+    <section class="desk-card"><p class="step">03 / 03</p><h2>{{ __('business.activate') }}</h2>
+        <p>{{ __('business.activateHelp', ['days' => $plan['duration_days']]) }}</p>
+        <p>{{ __('business.renew') }}</p><a class="quiet" href="{{ route('account') }}">{{ __('Akun saya') }} →</a>
+    </section>
+</div>
 @endif
 @include('partials.support')
 @endsection

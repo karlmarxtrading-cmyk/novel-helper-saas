@@ -22,8 +22,6 @@ class AdminController extends Controller
             'suspended' => User::query()->where('status', User::STATUS_SUSPENDED)->count(),
             'premium' => AccessGrant::query()->activeAt()->distinct('user_id')->count('user_id'),
             'pending' => Order::query()->whereIn('status', [Order::PENDING, Order::AWAITING, Order::CLARIFICATION])->count(),
-            'paymentsEnabled' => (bool) config('novel_helper.payments_enabled'),
-            'blockers' => app(\App\Billing\PaymentConfig::class)->checkoutBlockers(),
         ]);
     }
 
