@@ -22,6 +22,7 @@ while (microtime(true) < (float) $startAt) {
     usleep(500);
 }
 $run = fn () => match ($action) {
+    'manual' => app(PaymentService::class)->approveManual($actor, $args['order'])['changed'] ? 'changed' : 'noop',
     'approve' => app(PaymentService::class)->approve($actor, $args['order'], $args['settlement'])['changed'] ? 'changed' : 'noop',
     'suspend' => app(AccountService::class)->suspend($actor, $args['target'], 'concurrency test')['changed'] ? 'changed' : 'noop',
     'delete' => app(AccountService::class)->hardDelete($actor, $args['target'], $args['email'], 'concurrency test')['deleted'] ? 'changed' : 'noop',

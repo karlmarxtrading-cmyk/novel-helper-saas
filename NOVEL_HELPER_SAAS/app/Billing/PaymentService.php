@@ -2,7 +2,6 @@
 
 namespace App\Billing;
 
-use App\Accounts\AccessService;
 use App\Accounts\ActionDenied;
 use App\Accounts\AuditLogger;
 use App\Models\AccessGrant;
@@ -17,12 +16,11 @@ use Illuminate\Support\Str;
 
 /**
  * Manual bank transfer (dynanca_saas §4). "I have paid" only moves an order to
- * pending verification; Premium is granted exclusively by staff approval that
- * records a matching, unique bank settlement in the same transaction.
+ * pending verification. Staff may record a manual decision or a matched bank settlement.
  */
 final class PaymentService
 {
-    public function __construct(private PaymentConfig $config, private AuditLogger $audit, private AccessService $access) {}
+    public function __construct(private PaymentConfig $config, private AuditLogger $audit) {}
 
     public function createOrder(User $user, string $methodCode, string $idempotencyKey): Order
     {
@@ -160,87 +158,112 @@ final class PaymentService
         }
 
         try {
-            return DB::transaction(function () use ($actor, $orderId, $s, $reference) {
-                $order = Order::query()->whereKey($orderId)->lockForUpdate()->first() ?? throw new ActionDenied('not_found');
-                $ids = array_values(array_unique(array_filter([$actor->id, $order->user_id])));
-                $users = User::query()->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
-                $actor = $users->get($actor->id);
-                if (! $actor || ! $actor->isStaff() || ! $actor->isActive()) {
-                    throw new ActionDenied('not_staff');
-                }
-                $customer = $users->get($order->user_id) ?? throw new ActionDenied('customer_missing');
-                if (! $customer->isActive()) {
-                    throw new ActionDenied('customer_suspended');
-                }
-                $this->authorizeDecision($actor, $order, $customer);
-                if ($order->status === Order::APPROVED) {
-                    return ['changed' => false, 'grant' => $order->grant];
-                }
-                if (! $order->isOpen()) {
-                    throw new ActionDenied('order_not_open');
-                }
-                // The settlement must match the frozen order snapshot exactly — no FX, no tolerance.
-                $amount = Money::parse((string) $s['amount'], $order->currency_scale);
-                if ($amount === null || $amount !== $order->amount_minor) {
-                    throw new ActionDenied('settlement_amount_mismatch');
-                }
-                if (strtoupper((string) $s['currency']) !== $order->currency) {
-                    throw new ActionDenied('settlement_currency_mismatch');
-                }
-                $received = Carbon::parse((string) $s['received_at'], 'UTC');
-                if ($received->isFuture() || $received->lt($order->created_at->copy()->utc()->startOfDay())) {
-                    throw new ActionDenied('settlement_date_invalid');
-                }
-
-                $settlement = Settlement::create([
-                    'order_id' => $order->id,
-                    'account_number' => $order->account_number,
-                    'bank_reference' => $reference,
-                    'amount_minor' => $amount,
-                    'currency' => $order->currency,
-                    'received_at' => $received,
-                    'verified_by' => $actor->id,
-                    'verified_by_ref' => Pseudonym::forEmail($actor->email),
-                    'note' => $s['note'] ?? null,
-                ]);
-
-                AccessGrant::query()->where('user_id', $customer->id)->open()->lockForUpdate()->get();
-                $current = $this->access->premiumEndsAt($customer);
-                $start = $current && $current->isFuture() ? $current : now();
-                $grant = AccessGrant::create([
-                    'user_id' => $customer->id,
-                    'source' => AccessGrant::SOURCE_ORDER,
-                    'order_id' => $order->id,
-                    'starts_at' => $start,
-                    'ends_at' => $start->copy()->addDays($order->duration_days),
-                    'status' => AccessGrant::GRANTED,
-                    'granted_by' => $actor->id,
-                ]);
-                $order->status = Order::APPROVED;
-                $order->decided_at = now();
-                $order->decided_by = $actor->id;
-                $order->save();
-                $this->audit->record($actor, 'payment.approve', $customer, null, [
-                    'order' => $order->public_id,
-                    'settlement_id' => $settlement->id,
-                    'grant_id' => $grant->id,
-                    'starts_at' => $grant->starts_at->toIso8601String(),
-                    'ends_at' => $grant->ends_at->toIso8601String(),
-                ]);
-
-                return ['changed' => true, 'grant' => $grant];
-            }, 3);
-        } catch (QueryException $e) {
-            if (str_contains($e->getMessage(), 'Duplicate') || str_contains($e->getMessage(), 'UNIQUE')) {
-                // Either this bank reference already paid another order, or a concurrent approval won.
-                $order = Order::query()->find($orderId);
-                if ($order && $order->status === Order::APPROVED) {
-                    return ['changed' => false, 'grant' => $order->grant];
-                }
+            return $this->applyApproval($actor, $orderId, ['bank_reference' => $reference] + $s);
+        } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
+            // This legacy path records an actual statement reference. Never infer
+            // a bank match from a manual decision or swallow an unrelated failure.
+            if (Settlement::where('account_number', Order::findOrFail($orderId)->account_number)
+                ->where('bank_reference', $reference)->exists()) {
                 throw new ActionDenied('settlement_already_used');
             }
             throw $e;
         }
+    }
+
+    /** The panel records a human decision without asserting a bank transaction. */
+    public function approveManual(User $actor, int $orderId): array
+    {
+        return $this->applyApproval($actor, $orderId, null);
+    }
+
+    private function applyApproval(User $actor, int $orderId, ?array $s): array
+    {
+        return DB::transaction(function () use ($actor, $orderId, $s) {
+            $order = Order::query()->whereKey($orderId)->lockForUpdate()->first() ?? throw new ActionDenied('not_found');
+            $ids = array_values(array_unique(array_filter([$actor->id, $order->user_id])));
+            $users = User::query()->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $requestStamp = $actor->security_stamp;
+            $actor = $users->get($actor->id);
+            if (! $actor || ! $actor->isStaff() || ! $actor->isActive()) {
+                throw new ActionDenied('not_staff');
+            }
+            if ($s === null && ($actor->must_change_password || ! $actor->hasMfa()
+                || ! hash_equals($requestStamp, $actor->security_stamp))) {
+                throw new ActionDenied('not_staff');
+            }
+            $customer = $users->get($order->user_id) ?? throw new ActionDenied('customer_missing');
+            if (! $customer->isActive()) {
+                throw new ActionDenied('customer_suspended');
+            }
+            $this->authorizeDecision($actor, $order, $customer);
+            if ($order->status === Order::APPROVED) {
+                return ['changed' => false, 'grant' => $order->grant];
+            }
+            if (! $order->isOpen()) {
+                throw new ActionDenied('order_not_open');
+            }
+            if ($s === null && ! $order->canApproveManually()) {
+                throw new ActionDenied('claim_required');
+            }
+            $settlement = $s === null ? null : $this->recordSettlement($actor, $order, $s);
+
+            $current = AccessGrant::query()->where('user_id', $customer->id)->open()
+                ->orderByDesc('ends_at')->lockForUpdate()->first()?->ends_at;
+            $start = $current && $current->isFuture() ? $current : now();
+            $grant = AccessGrant::create([
+                'user_id' => $customer->id,
+                'source' => AccessGrant::SOURCE_ORDER,
+                'order_id' => $order->id,
+                'starts_at' => $start,
+                'ends_at' => $start->copy()->addDays($order->duration_days),
+                'status' => AccessGrant::GRANTED,
+                'granted_by' => $actor->id,
+            ]);
+            $order->status = Order::APPROVED;
+            $order->approval_mode = $settlement ? Order::BANK_SETTLEMENT : Order::MANUAL_APPROVAL;
+            $order->decided_at = now();
+            $order->decided_by = $actor->id;
+            $order->save();
+            $this->audit->record($actor, 'payment.approve', $customer, null, [
+                'order' => $order->public_id,
+                'mode' => $order->approval_mode,
+                'synthetic' => (bool) ($order->snapshot['synthetic'] ?? false),
+                ...($settlement ? ['settlement_id' => $settlement->id] : []),
+                'grant_id' => $grant->id,
+                'starts_at' => $grant->starts_at->toIso8601String(),
+                'ends_at' => $grant->ends_at->toIso8601String(),
+            ]);
+
+            return ['changed' => true, 'grant' => $grant];
+        }, 3);
+    }
+
+    private function recordSettlement(User $actor, Order $order, array $s): Settlement
+    {
+        // The settlement must match the frozen order snapshot exactly — no FX, no tolerance.
+        $amount = Money::parse((string) $s['amount'], $order->currency_scale);
+        if ($amount === null || $amount !== $order->amount_minor) {
+            throw new ActionDenied('settlement_amount_mismatch');
+        }
+        if (strtoupper((string) $s['currency']) !== $order->currency) {
+            throw new ActionDenied('settlement_currency_mismatch');
+        }
+        $received = Carbon::parse((string) $s['received_at'], 'UTC');
+        if ($received->isFuture() || $received->lt($order->created_at->copy()->utc()->startOfDay())) {
+            throw new ActionDenied('settlement_date_invalid');
+        }
+
+        return Settlement::create([
+            'order_id' => $order->id,
+            'account_number' => $order->account_number,
+            'bank_reference' => $s['bank_reference'],
+            'amount_minor' => $amount,
+            'currency' => $order->currency,
+            'received_at' => $received,
+            'verified_by' => $actor->id,
+            'verified_by_ref' => Pseudonym::forEmail($actor->email),
+            'note' => $s['note'] ?? null,
+        ]);
     }
 
     public function reject(User $actor, int $orderId, string $reason): Order

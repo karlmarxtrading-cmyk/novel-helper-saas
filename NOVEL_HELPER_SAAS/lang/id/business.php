@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'approveOrder' => 'Setujui permintaan :ref',
+    'manualNotice' => 'Periksa dana pada rekening tujuan sebelum menyetujui. Klik Setujui mencatat keputusan Anda.',
+    'manualDecision' => 'Disetujui secara manual oleh staf',
+    'approvedRequest' => 'Permintaan Premium Anda telah disetujui oleh staf.',
+
     'request' => 'Ajukan Premium',
     'intro' => 'Satu paket untuk :days hari. Pilih rekening dan simpan referensi sebelum melakukan transfer.',
     'chooseBank' => 'Pilih rekening',

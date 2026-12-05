@@ -1,5 +1,7 @@
 # Laporan eksekusi — Novel Helper 3.1.0 → SaaS Laravel Cloud
 
+Laporan kandidat Premium satu klik (5 Desember 2026) tersedia di `LAPORAN.md` pada akar paket ZIP. Hasil terkini per gerbang tersimpan di `docs/PREMIUM_SATU_KLIK_34.csv`. Bagian berikut merupakan catatan eksekusi historis.
+
 Tanggal: 2026-12-03 (UTC) · Branch `saas/laravel-cloud` · Commit kode yang diuji: `0e09509`
 Kontrak: `dynanca_saas_v1_1.md` (SHA-256 `77377535…805930`)
 

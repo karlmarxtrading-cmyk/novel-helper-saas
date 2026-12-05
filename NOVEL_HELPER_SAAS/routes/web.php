@@ -76,6 +76,8 @@ Route::middleware(['auth', 'password.changed', 'staff'])->prefix('admin')->name(
     Route::get('/grants', [AdminController::class, 'grants'])->name('grants');
     Route::get('/audit', [AdminController::class, 'audit'])->name('audit');
 
+    Route::post('/payments/{order}/approve', [AdminPaymentController::class, 'approve'])->middleware('throttle:30,1')->name('payments.approve');
+
     Route::middleware(['reauth', 'throttle:30,1'])->group(function () {
         Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
         Route::post('/users/{user}/reset-password', [AdminUserController::class, 'resetPassword'])->name('users.reset');
@@ -86,7 +88,6 @@ Route::middleware(['auth', 'password.changed', 'staff'])->prefix('admin')->name(
         Route::post('/users/{user}/grant-premium', [AdminUserController::class, 'grantPremium'])->name('users.grant');
         Route::post('/users/{user}/studio-access', [AdminUserController::class, 'studioAccess'])->name('users.studio');
         Route::post('/users/{user}/hard-delete', [AdminUserController::class, 'hardDelete'])->name('users.delete');
-        Route::post('/payments/{order}/approve', [AdminPaymentController::class, 'approve'])->name('payments.approve');
         Route::post('/payments/{order}/reject', [AdminPaymentController::class, 'reject'])->name('payments.reject');
         Route::post('/payments/{order}/clarify', [AdminPaymentController::class, 'clarify'])->name('payments.clarify');
     });

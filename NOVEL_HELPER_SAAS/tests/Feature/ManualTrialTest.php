@@ -23,7 +23,7 @@ class ManualTrialTest extends TestCase
         $this->app['env'] = 'staging';
         config(['novel_helper.plan.duration_days' => 180, 'novel_helper.payments_enabled' => false]);
         $buyer = User::factory()->create(['email' => 'buyer@qa.novel-helper.invalid']);
-        $reviewer = User::factory()->create(['email' => 'staff@qa.novel-helper.invalid', 'role' => 'admin']);
+        $reviewer = User::factory()->withMfa()->create(['email' => 'staff@qa.novel-helper.invalid', 'role' => 'admin']);
         $outsider = User::factory()->create();
         $cfg = app(PaymentConfig::class);
         $service = app(PaymentService::class);
@@ -48,22 +48,22 @@ class ManualTrialTest extends TestCase
         $this->assertSame(180,$order->duration_days);
         $this->assertSame(Order::PENDING,$service->claim($buyer,$order)->status);
         $this->assertSame('free',app(AccessService::class)->effectiveTier($buyer));
-        $data=['amount'=>'20.00','currency'=>'NZD','received_at'=>now()->toDateTimeString(),'bank_reference'=>'SIMULATION-001','account_checked'=>true];
-        $this->assertTrue($service->approve($reviewer,$order->id,$data)['changed']);
-        $this->assertFalse($service->approve($reviewer,$order->id,$data)['changed']);
-        $this->assertDatabaseCount('settlements',1);
+        $this->assertTrue($service->approveManual($reviewer,$order->id)['changed']);
+        $this->assertFalse($service->approveManual($reviewer,$order->id)['changed']);
+        $this->assertDatabaseCount('settlements',0);
         $this->assertSame('premium',app(AccessService::class)->effectiveTier($buyer));
         config(['novel_helper.payments_enabled' => true]);
         $normal = $service->createOrder($outsider, 'bca-mursofi', str_repeat('n', 32));
         $this->assertSame('DYNANCA_CANON', $normal->payment_profile);
+        $service->claim($outsider, $normal);
         $this->assertFalse(Order::query()->forReview($reviewer)->whereKey($normal->id)->exists());
         try {
-            $service->approve($reviewer, $normal->id, $data);
+            $service->approveManual($reviewer, $normal->id);
             $this->fail('A trial reviewer accessed a customer request');
         } catch (ActionDenied $e) {
             $this->assertSame('not_staff', $e->reason);
         }
-        $this->assertDatabaseCount('settlements', 1);
+        $this->assertDatabaseCount('settlements', 0);
         $this->assertSame('free', app(AccessService::class)->effectiveTier($outsider));
         Cache::forget('novel-helper:manual-trial:'.$buyer->id);
         $this->assertFalse($cfg->checkoutOpen($buyer));

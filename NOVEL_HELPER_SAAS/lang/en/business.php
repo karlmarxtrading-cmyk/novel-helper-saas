@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'approveOrder' => 'Approve request :ref',
+    'manualNotice' => 'Check the receiving account before approving. Selecting Approve records your decision.',
+    'manualDecision' => 'Manually approved by staff',
+    'approvedRequest' => 'Your Premium request was approved by staff.',
+
     'request' => 'Request Premium',
     'intro' => 'One plan for :days days. Choose a bank account and save your reference before transferring.',
     'chooseBank' => 'Choose a bank account',

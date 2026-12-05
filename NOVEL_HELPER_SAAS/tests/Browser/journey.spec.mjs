@@ -5,7 +5,7 @@
 import { test, expect } from '@playwright/test'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
-import { BASE, DB, LOG, STATE } from './env.mjs'
+import { BASE, DB, LOG, MAILBOX, STATE } from './env.mjs'
 
 test.describe.configure({ mode: 'serial' })
 
@@ -67,7 +67,7 @@ async function reauthIfAsked(page) {
 }
 async function verificationLinkFor(email, sinceBytes) {
   for (let i = 0; i < 40; i++) {
-    const raw = fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').slice(sinceBytes) : ''
+    const raw = fs.existsSync(MAILBOX) ? fs.readFileSync(MAILBOX).subarray(sinceBytes).toString('utf8') : ''
     const text = raw.replace(/=\r?\n/g, '').replace(/=3D/g, '=').replace(/&amp;/g, '&')
     if (text.includes(email)) {
       const m = text.match(/http:\/\/127\.0\.0\.1:\d+\/email\/verify\/\d+\/[0-9a-f]+\?expires=\d+&signature=[0-9a-f]+/)
@@ -75,9 +75,9 @@ async function verificationLinkFor(email, sinceBytes) {
     }
     await new Promise((r) => setTimeout(r, 250))
   }
-  throw new Error('verification mail not found in the mail log')
+  throw new Error('verification mail not received by the local SMTP inbox')
 }
-const logSize = () => (fs.existsSync(LOG) ? fs.statSync(LOG).size : 0)
+const logSize = () => (fs.existsSync(MAILBOX) ? fs.statSync(MAILBOX).size : 0)
 async function adminUser(page, email) {
   await page.goto('/admin/users?q=' + encodeURIComponent(email))
   await page.getByRole('link', { name: 'Kelola' }).first().click()
@@ -109,7 +109,7 @@ test('S08/S09/S13 Owner bootstrap: temporary password must be changed, then MFA 
   await owner.fill('#code', await totp(mfaSecret))
   await owner.getByRole('button', { name: 'Aktifkan' }).click()
   await expect(owner).toHaveURL(/\/admin\/?$/)
-  for (const s of ['Ringkasan', 'Users', 'Antrean Pembayaran', 'Riwayat Premium', 'Audit']) await expect(owner.getByRole('link', { name: s }).first()).toBeVisible()
+  for (const s of ['Ringkasan', 'Users', 'Antrean Premium', 'Riwayat Premium', 'Audit']) await expect(owner.getByRole('link', { name: s }).first()).toBeVisible()
 })
 
 test('S03/S04/S05/S19/S24/S25 customer registers (Free, /account open while unverified), verifies, orders and claims', async ({ browser }) => {
@@ -137,11 +137,12 @@ test('S03/S04/S05/S19/S24/S25 customer registers (Free, /account open while unve
 
   await user.goto(await verificationLinkFor(A.email, since))
   await user.goto('/account/upgrade')
-  await user.getByLabel(/Saya telah membaca Ketentuan/).check()
-  await user.getByRole('button', { name: 'Buat order' }).click()
-  await expect(user).toHaveURL(/\/orders\/[0-9A-HJKMNP-TV-Z]{26}$/i)
-  orderUrl = user.url()
-  // Order snapshot shows the synthetic destination before any transfer.
+  await user.getByRole('checkbox', { name: /Saya telah membaca/ }).check()
+  await user.getByRole('button', { name: 'Simpan permintaan' }).click()
+  await expect(user).toHaveURL(/\/account\/upgrade$/)
+  const reference = await user.getByTestId('order-id').innerText()
+  orderUrl = BASE + '/orders/' + reference
+  await user.goto(orderUrl)
   await expect(user.getByTestId('account-number')).toHaveText('000-TEST-0001')
   await user.getByRole('button', { name: 'Saya sudah bayar' }).click()
   await expect(user.locator('main')).toContainText(/menunggu verifikasi|pending/i)
@@ -150,27 +151,15 @@ test('S03/S04/S05/S19/S24/S25 customer registers (Free, /account open while unve
   await expect(user.getByTestId('tier')).toHaveText('Free')
 })
 
-test('S13/S27 Owner approves with a real settlement after re-authentication (password + TOTP)', async () => {
-  await owner.goto('/admin/payments')
-  await owner.locator('table a').first().click()
-  await owner.fill('#bank_reference', 'E2E-MUTASI-0001')
-  await owner.fill('#amount', '1000')
-  await owner.fill('#currency', 'IDR')
-  const d = new Date(Date.now() - 60_000)
-  await owner.fill('#received_at', d.toISOString().slice(0, 16))
-  await owner.getByLabel(/Saya telah memeriksa mutasi rekening/).check()
-  await owner.getByRole('button', { name: 'Setujui' }).click()
-  // Sensitive action → re-auth first, then back to the form; nothing was approved yet.
-  if (/\/admin\/reauth/.test(owner.url())) {
-    await reauthIfAsked(owner)
-    await owner.fill('#bank_reference', 'E2E-MUTASI-0001')
-    await owner.fill('#amount', '1000')
-    await owner.fill('#currency', 'IDR')
-    await owner.fill('#received_at', d.toISOString().slice(0, 16))
-    await owner.getByLabel(/Saya telah memeriksa mutasi rekening/).check()
-    await owner.getByRole('button', { name: 'Setujui' }).click()
-  }
-  await expect(owner.locator('main')).toContainText(/disetujui|approved/i)
+test('S13/S27 Owner approves a claimed order from the queue with one POST', async () => {
+  const reference = orderUrl.split('/').pop()
+  await owner.goto('/admin/payments?q=' + reference + '&status=all')
+  const changes = []
+  owner.on('request', req => { if (req.method() === 'POST') changes.push(new URL(req.url()).pathname) })
+  await owner.getByRole('button', { name: 'Setujui permintaan ' + reference }).click()
+  await expect(owner.getByRole('status')).toContainText(/Premium aktif sampai .*UTC/)
+  expect(changes).toEqual(['/admin/payments/' + reference + '/approve'])
+  await expect(owner.locator('tr').filter({hasText:reference})).toContainText(/disetujui/i)
   await user.goto('/account')
   await expect(user.getByTestId('tier')).toHaveText('Premium')
 })

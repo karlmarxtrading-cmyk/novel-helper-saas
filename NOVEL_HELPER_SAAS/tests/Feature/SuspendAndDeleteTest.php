@@ -12,6 +12,7 @@ use App\Models\Settlement;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\Support\StudioFixture;
 use Tests\TestCase;
 
@@ -188,7 +189,7 @@ class SuspendAndDeleteTest extends TestCase
     public function test_S46_hard_delete_has_no_reach_into_device_storage(): void
     {
         // The server has no table/route that holds manuscripts; deletion touches only server rows.
-        $tables = collect(DB::select("select name from sqlite_master where type='table'"))->pluck('name')->all();
+        $tables = Schema::getTableListing(schemaQualified: false);
         foreach ($tables as $t) {
             $this->assertDoesNotMatchRegularExpression('/manuscript|novel_?project|note|revision|chapter/i', $t);
         }

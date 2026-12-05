@@ -36,15 +36,7 @@ class AdminPaymentController extends Controller
 
     public function approve(Request $request, Order $order)
     {
-        $data = $request->validate([
-            'bank_reference' => ['required', 'string', 'max:128'],
-            'amount' => ['required', 'string', 'max:32'],
-            'currency' => ['required', 'string', 'size:3'],
-            'received_at' => ['required', 'date'],
-            'account_checked' => ['accepted'],
-            'note' => ['nullable', 'string', 'max:500'],
-        ]);
-        $result = $this->payments->approve($request->user(), $order->id, $data + ['account_checked' => true]);
+        $result = $this->payments->approveManual($request->user(), $order->id);
 
         return $this->afterDecision($request, $order)->with('status', $result['changed']
             ? __('Disetujui. Premium aktif sampai :end (UTC).', ['end' => $result['grant']->ends_at->utc()->format('Y-m-d H:i')])
@@ -62,7 +54,12 @@ class AdminPaymentController extends Controller
     private function afterDecision(Request $request, Order $order)
     {
         if ($request->input('return_to') === 'queue') {
-            return redirect()->route('admin.payments.index', $request->only(['q', 'status']));
+            $filters = $request->only(['q', 'status']);
+            if ($request->integer('page') > 1) {
+                $filters['page'] = $request->integer('page');
+            }
+
+            return redirect()->route('admin.payments.index', $filters);
         }
 
         return redirect()->route('admin.payments.show', $order);

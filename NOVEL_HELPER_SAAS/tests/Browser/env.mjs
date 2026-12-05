@@ -7,6 +7,8 @@ export const PORT = Number(process.env.E2E_PORT || 8765)
 export const BASE = `http://127.0.0.1:${PORT}`
 export const DATA = path.join(ROOT, 'storage', 'e2e')
 export const DB = path.join(DATA, 'e2e.sqlite')
+export const MAILBOX = path.join(DATA, 'mailbox.eml')
+export const SMTP_PORT = PORT + 1
 export const STATE = path.join(DATA, 'state.json')
 export const LOG = path.join(ROOT, 'storage', 'logs', 'laravel.log')
 
@@ -23,7 +25,13 @@ export const env = {
   SESSION_SECURE_COOKIE: 'false',
   CACHE_STORE: 'database',
   QUEUE_CONNECTION: 'sync',
-  MAIL_MAILER: 'log',
+  MAIL_MAILER: 'smtp',
+  MAIL_HOST: '127.0.0.1',
+  MAIL_PORT: String(SMTP_PORT),
+  MAIL_URL: `smtp://127.0.0.1:${SMTP_PORT}`,
+  MAIL_USERNAME: '',
+  MAIL_PASSWORD: '',
+  MAIL_FROM_ADDRESS: 'test@novel-helper.invalid',
   LOG_CHANNEL: 'single',
   TRUSTED_HOSTS: '',
   PAYMENTS_ENABLED: 'true',

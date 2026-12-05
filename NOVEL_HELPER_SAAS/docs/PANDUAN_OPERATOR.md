@@ -28,27 +28,17 @@ Izin per aksi:
 - **Hanya Owner** yang boleh membuat/mengubah staf, mengubah role, mencabut atau memberi Premium manual, memberi izin uji studio staf (0–30 hari), serta suspend/hard delete staf.
 - Tidak ada yang boleh bertindak atas dirinya sendiri. Owner aktif terakhir tidak dapat disuspend, diturunkan atau dihapus.
 
-Setiap aksi sensitif meminta **reautentikasi** (password + kode TOTP) bila reautentikasi terakhir lebih dari 10 menit yang lalu.
+Setelah staf masuk dan menyelesaikan MFA panel, sesi itu berlaku untuk menyetujui permintaan Premium. Untuk menolak, meminta klarifikasi, mengubah akun dan tindakan sensitif lain, aturan reautentikasi 10 menit tetap berlaku.
 
-## 3. Pembayaran manual (transfer bank)
+## 3. Menyetujui permintaan Premium
 
-Status saat ini: **ditutup**. `PAYMENTS_ENABLED=false` dan `PAYMENT_PROFILE=NONE`. Lihat §7.
+1. Buka **Antrean Premium**. Cari referensi pelanggan dan cocokkan tujuan, nominal serta mata uang dengan dana masuk yang Anda lihat sendiri di rekening. Jika belum cocok, pilih **Minta klarifikasi** atau **Tolak** dan berikan alasan.
+2. Untuk menyetujui, klik **Setujui** satu kali di baris antrean atau detail order. Halaman menampilkan tanggal dan jam akhir Premium dalam UTC. Pelanggan dapat membuka Studio dengan sesi yang sedang dipakai. Tombol ini juga berfungsi dengan keyboard dan saat JavaScript dimatikan.
+3. Hanya permintaan yang sudah diklaim pelanggan dan berstatus menunggu atau klarifikasi yang dapat disetujui. Akun pelanggan dan staf harus aktif. Staf tidak dapat menyetujui permintaan sendiri. Klik **Saya sudah bayar** oleh pelanggan hanya mengirim pemberitahuan untuk staf.
+4. Sistem memakai data paket, durasi, rekening dan nominal yang tersimpan saat order dibuat. Sisa masa aktif tetap milik pelanggan. Masa perpanjangan dimulai dari akhir periode Premium sebelumnya jika waktu tersebut masih di masa depan.
+5. Riwayat order mencatat staf, waktu server, keputusan manual dan grant. Klik berulang pada order yang sama hanya menghasilkan satu persetujuan. Karena alur ini tidak mencatat nomor referensi mutasi bank, aplikasi tidak dapat mendeteksi otomatis jika satu transfer dipakai untuk dua order berbeda. Cocokkan referensi order dengan catatan bank Anda saat meninjau antrean.
 
-Alur bila sudah dibuka:
-1. Pelanggan (email terverifikasi) memilih rekening dan membuat order. Order menyimpan snapshot rekening, nominal, mata uang, versi paket, versi kebijakan dan durasi.
-2. Pelanggan mentransfer **persis** sejumlah nominal itu, lalu menekan **Saya sudah bayar**. Langkah ini hanya mengubah status menjadi pending dan **tidak** memberi Premium.
-3. Admin membuka order di Antrean Pembayaran dan **memeriksa mutasi rekening tujuan** di internet banking/aplikasi bank. Screenshot dari pelanggan bukan bukti.
-4. Admin mengisi form persetujuan:
-   - ID transaksi mutasi;
-   - nominal dan mata uang yang benar-benar diterima;
-   - waktu dana masuk (UTC);
-   - centang "sudah memeriksa mutasi".
-
-   Sistem menolak bila nominal, mata uang atau tanggal tidak cocok, atau bila ID transaksi yang sama sudah dipakai untuk order lain.
-5. Bila disetujui, grant dibuat secara atomik. Perpanjangan dimulai dari waktu yang lebih akhir antara sekarang dan akhir Premium yang masih berjalan.
-6. Bila tidak cocok, pilih **Minta klarifikasi** (pesan untuk pelanggan) atau **Tolak** (alasan). Kelebihan/kekurangan bayar dan refund mengikuti kebijakan D03, yang **belum ditetapkan**. Jangan menjanjikan refund apa pun sebelum kebijakan itu disahkan.
-
-Kontak WhatsApp profil DYNANCA_CANON (MURSOFI, MALVIN) tampil di halaman Bantuan bila `PAYMENT_PROFILE=DYNANCA_CANON`, walaupun pembayaran masih ditutup. Biarkan `NONE` sampai D02 diputuskan.
+Pengaturan pembuatan order dan pilihan rekening mengikuti konfigurasi environment milik pemilik aplikasi. Contoh bawaan paket menempatkan pembayaran sungguhan dalam keadaan nonaktif.
 
 ## 4. Suspend, unsuspend, cabut/beri Premium
 

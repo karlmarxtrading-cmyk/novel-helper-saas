@@ -25,7 +25,7 @@
 @elseif($order->status === \App\Models\Order::PENDING)
     <p class="notice">{{ __('Menunggu verifikasi dana oleh Admin. Premium belum aktif.') }}</p>
 @elseif($order->status === \App\Models\Order::APPROVED)
-    <p class="notice ok">{{ __('Pembayaran terverifikasi. Premium aktif.') }} <a href="{{ route('account') }}">{{ __('Ke akun') }}</a></p>
+    <p class="notice ok">{{ __('business.approvedRequest') }} <a href="{{ route('account') }}">{{ __('Ke akun') }}</a></p>
 @elseif($order->status === \App\Models\Order::REJECTED)
     <p class="notice err">{{ __('Order ditolak:') }} {{ $order->decision_note }}</p>
 @endif

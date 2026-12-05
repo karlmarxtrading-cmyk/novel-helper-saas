@@ -8,13 +8,14 @@ use App\Accounts\ActionDenied;
 use App\Billing\PaymentConfig;
 use App\Billing\PaymentService;
 use App\Models\AccessGrant;
+use App\Models\AuditLog;
 use App\Models\Order;
 use App\Models\Settlement;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** S24–S31, S43: manual transfer, settlement-only activation, idempotency, canon data. */
+/** S24–S31, S43: manual transfer, manual and settlement-backed activation, idempotency, canon data. */
 class BillingTest extends TestCase
 {
     use RefreshDatabase;
@@ -161,23 +162,115 @@ class BillingTest extends TestCase
         $this->get(route('orders.show', $o))->assertSee('Menunggu verifikasi dana');
     }
 
-    public function test_S26_approval_without_verified_settlement_is_refused(): void
+    public function test_S26_legacy_settlement_still_requires_evidence(): void
     {
         $this->enableSyntheticPayments();
-        $admin = User::factory()->admin()->withMfa()->create();
-        $u = User::factory()->create();
-        $o = $this->pay()->createOrder($u, 'test-bank-idr', str_repeat('y', 32));
-        $this->pay()->claim($u, $o);
-        $this->loginAs($admin);
-        // No bank reference, no "account checked", screenshot-only note: all refused.
-        $this->post(route('admin.payments.approve', $o), ['amount' => '1000', 'currency' => 'IDR', 'received_at' => now()->toDateTimeString(), 'note' => 'screenshot WhatsApp terlampir'])->assertSessionHasErrors(['bank_reference', 'account_checked']);
-        $this->post(route('admin.payments.approve', $o), ['bank_reference' => 'TRX-OK', 'amount' => '1000', 'currency' => 'IDR', 'received_at' => now()->toDateTimeString()])->assertSessionHasErrors('account_checked');
-        $this->assertSame(0, AccessGrant::count());
-        $this->assertSame(0, Settlement::count());
-        $this->assertSame(Order::PENDING, $o->fresh()->status);
-        // A customer cannot approve themselves.
-        auth()->logout();
-        $this->loginAs($u)->post(route('admin.payments.approve', $o), ['bank_reference' => 'X', 'amount' => '1000', 'currency' => 'IDR', 'received_at' => now()->toDateTimeString(), 'account_checked' => 1])->assertForbidden();
+        $staff = User::factory()->admin()->withMfa()->create();
+        $buyer = User::factory()->create();
+        $order = $this->pay()->createOrder($buyer, 'test-bank-idr', str_repeat('y', 32));
+        foreach ([['account_checked' => false, 'bank_reference' => 'REF1', 'reason' => 'settlement_not_verified'],
+                  ['account_checked' => true, 'bank_reference' => '', 'reason' => 'settlement_reference_required']] as $data) {
+            try {
+                $this->pay()->approve($staff, $order->id, $data);
+                $this->fail('Settlement accepted without bank evidence');
+            } catch (ActionDenied $e) {
+                $this->assertSame($data['reason'], $e->reason);
+            }
+        }
+        $this->assertDatabaseCount('settlements', 0);
+        $this->assertDatabaseCount('access_grants', 0);
+    }
+
+    public function test_failed_audit_rolls_back_the_manual_approval_and_grant(): void
+    {
+        $this->enableSyntheticPayments();
+        $buyer = User::factory()->create();
+        $staff = User::factory()->admin()->withMfa()->create();
+        $order = $this->pay()->createOrder($buyer, 'test-bank-idr', str_repeat('l', 32));
+        $this->pay()->claim($buyer, $order);
+        AuditLog::creating(function (AuditLog $entry) {
+            if ($entry->action === 'payment.approve') {
+                throw new \RuntimeException('QA audit unavailable');
+            }
+        });
+        try {
+            $this->pay()->approveManual($staff, $order->id);
+            $this->fail('Approval survived an unavailable audit log');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('QA audit unavailable', $e->getMessage());
+        }
+        $this->assertSame(Order::PENDING, $order->fresh()->status);
+        $this->assertNull($order->fresh()->approval_mode);
+        $this->assertDatabaseCount('access_grants', 0);
+        $this->assertDatabaseCount('settlements', 0);
+        $this->assertSame(0, AuditLog::where('action', 'payment.approve')->count());
+    }
+
+    public function test_manual_access_requires_active_staff_mfa_a_valid_stamp_and_changed_password(): void
+    {
+        $this->enableSyntheticPayments();
+        $buyer = User::factory()->create();
+        $order = $this->pay()->createOrder($buyer, 'test-bank-idr', str_repeat('a', 32));
+        $this->pay()->claim($buyer, $order);
+        $url = route('admin.payments.approve', $order);
+        $staff = User::factory()->admin()->withMfa()->create();
+        $this->post($url)->assertRedirect(route('login'));
+        $this->loginAs($buyer)->post($url)->assertForbidden();
+        $this->loginAs(User::factory()->admin()->create())->post($url)->assertRedirect(route('mfa.setup'));
+        $this->loginAs($staff, false)->withSession(['mfa_passed_at'=>null])->post($url)->assertRedirect(route('mfa.challenge'));
+        $this->loginAs($staff)->withSession(['security_stamp' => 'expired'])->post($url)->assertRedirect(route('login'));
+        $this->loginAs(User::factory()->admin()->withMfa()->suspended()->create())->post($url)->assertRedirect(route('login'));
+        $this->loginAs(User::factory()->owner()->withMfa()->create(['must_change_password' => true]))->post($url)->assertRedirect(route('password.change'));
+        $this->assertDatabaseCount('access_grants', 0);
+        $this->assertSame(Order::PENDING, $order->fresh()->status);
+    }
+
+    public function test_manual_approval_requires_claim_and_valid_state_and_target(): void
+    {
+        $this->enableSyntheticPayments();
+        $staff = User::factory()->owner()->withMfa()->create();
+        $buyer = User::factory()->create();
+        $o = $this->pay()->createOrder($buyer, 'test-bank-idr', str_repeat('f', 32));
+        $url = route('admin.payments.approve', $o);
+        $this->loginAs($staff)->get(route('admin.payments.index'))->assertDontSee($url);
+        $this->get(route('admin.payments.show', $o))->assertDontSee($url);
+        foreach ([[Order::AWAITING,null],[Order::CLARIFICATION,null],[Order::PENDING,null],
+                  [Order::CANCELLED,now()],[Order::REJECTED,now()]] as [$state,$claimed]) {
+            $o->update(['status' => $state, 'claimed_at' => $claimed]);
+            $this->post($url)->assertSessionHasErrors('action');
+            $this->assertSame($state, $o->fresh()->status);
+        }
+        $o->update(['status' => Order::PENDING, 'claimed_at' => now()]);
+        $buyer->forceFill(['status' => 'suspended'])->save();
+        $this->post($url)->assertSessionHasErrors('action');
+        $self = $this->pay()->createOrder($staff, 'test-bank-idr', str_repeat('m', 32));
+        $this->pay()->claim($staff, $self);
+        $this->post(route('admin.payments.approve', $self))->assertSessionHasErrors('action');
+        $this->assertDatabaseCount('access_grants', 0);
+        $this->assertSame(0, AuditLog::where('action', 'payment.approve')->count());
+    }
+
+    public function test_manual_clarification_renewal_uses_snapshot_and_preserves_reauth_for_other_decisions(): void
+    {
+        $this->enableSyntheticPayments(41);
+        $staff = User::factory()->owner()->withMfa()->create();
+        $buyer = User::factory()->create();
+        $o = $this->pay()->createOrder($buyer, 'test-bank-idr', str_repeat('e', 32));
+        $this->pay()->claim($buyer, $o);
+        $this->loginAs($staff)->post(route('admin.payments.clarify', $o), ['reason'=>'Periksa catatan'])->assertSessionHasNoErrors();
+        $this->assertSame(Order::CLARIFICATION, $o->fresh()->status);
+        $old = AccessGrant::create(['user_id'=>$buyer->id,'source'=>'owner_grant','starts_at'=>now()->subDay(),'ends_at'=>now()->addDays(15),'status'=>'granted']);
+        $this->enableSyntheticPayments(8);
+        $this->withSession(['reauth_at'=>time()-700]);
+        foreach (['admin.payments.reject','admin.payments.clarify'] as $route) {
+            $this->post(route($route,$o), ['reason'=>'Periksa catatan'])->assertRedirect(route('admin.reauth'));
+        }
+        $this->post(route('admin.users.suspend',$buyer))->assertRedirect(route('admin.reauth'));
+        $this->post(route('admin.payments.approve',$o), ['return_to'=>'queue','q'=>$o->public_id,'status'=>'all'])
+            ->assertRedirect(route('admin.payments.index',['q'=>$o->public_id,'status'=>'all']))->assertSessionHasNoErrors();
+        $new=$o->fresh()->grant;
+        $this->assertTrue($new->starts_at->equalTo($old->fresh()->ends_at));
+        $this->assertTrue($new->ends_at->equalTo($new->starts_at->copy()->addDays(41)));
     }
 
     public function test_S27_approve_once_atomic_utc_and_replay_is_idempotent(): void
@@ -188,7 +281,11 @@ class BillingTest extends TestCase
         $u = User::factory()->create();
         $o = $this->pay()->createOrder($u, 'test-bank-idr', str_repeat('z', 32));
         $this->pay()->claim($u, $o);
-        $this->loginAs($admin)->post(route('admin.payments.approve', $o), ['bank_reference' => 'BCA-20261203-001', 'amount' => '1000', 'currency' => 'idr', 'received_at' => now()->subHour()->toDateTimeString(), 'account_checked' => 1])
+        // Even a modified request cannot supply money, a bank match, recipient or duration.
+        $this->loginAs($admin)->post(route('admin.payments.approve', $o), [
+            'amount' => '0', 'currency' => 'USD', 'bank_reference' => 'UNTRUSTED',
+            'account_number' => 'OTHER', 'duration_days' => 9000, 'user_id' => $admin->id,
+        ])
             ->assertSessionHas('status', fn ($s) => str_contains($s, 'Premium aktif sampai'));
         $grant = AccessGrant::sole();
         $this->assertSame($o->id, $grant->order_id);
@@ -198,11 +295,18 @@ class BillingTest extends TestCase
         $this->assertSame('premium', app(AccessService::class)->effectiveTier($u));
         $this->assertDatabaseHas('audit_logs', ['action' => 'payment.approve', 'target_id' => $u->id]);
         // Replay (double click / resubmit) does not add anything.
-        $this->post(route('admin.payments.approve', $o), ['bank_reference' => 'BCA-20261203-001', 'amount' => '1000', 'currency' => 'IDR', 'received_at' => now()->subHour()->toDateTimeString(), 'account_checked' => 1])->assertSessionHas('status', fn ($s) => str_contains($s, 'sudah disetujui'));
-        $r = $this->pay()->approve($admin, $o->id, $this->settle($o, ['bank_reference' => 'OTHER-REF']));
-        $this->assertFalse($r['changed']);
-        $this->assertSame(1, AccessGrant::count());
-        $this->assertSame(1, Settlement::count());
+        $this->post(route('admin.payments.approve', $o))->assertSessionHas('status', fn ($s) => str_contains($s, 'sudah disetujui'));
+        $this->assertDatabaseCount('settlements', 0);
+        $this->assertDatabaseCount('access_grants', 1);
+        $o->refresh();
+        $this->assertSame(Order::MANUAL_APPROVAL, $o->approval_mode);
+        $this->assertSame([$admin->id, $u->id, 1000, 'IDR', '000-TEST-0001', 180],
+            [$o->decided_by, $o->user_id, $o->amount_minor, $o->currency, $o->account_number, $o->duration_days]);
+        $event = AuditLog::where('action', 'payment.approve')->sole();
+        $this->assertSame([$admin->id, $o->public_id, Order::MANUAL_APPROVAL, true], [$event->actor_id, $event->meta['order'], $event->meta['mode'], $event->meta['synthetic']]);
+        $this->assertTrue($o->decided_at->equalTo(now()));
+        $this->assertArrayNotHasKey('settlement_id', $event->meta);
+        $this->assertStringNotContainsString($o->account_number, json_encode($event->meta));
         // Expiry: Premium stops exactly at ends_at (server time).
         $this->travelTo($grant->ends_at->copy()->subSecond());
         $this->assertSame('premium', app(AccessService::class)->effectiveTier($u));

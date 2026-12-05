@@ -21,6 +21,7 @@ return [
     'not_found' => 'Not found.',
     'settlement_not_verified' => 'Confirm that you checked the bank statement.',
     'settlement_reference_required' => 'The bank transaction id is required.',
+    'claim_required' => 'The customer has not reported payment for this request.',
     'order_not_open' => 'This order is no longer open.',
     'customer_missing' => 'The customer account no longer exists.',
     'customer_suspended' => 'The customer account is suspended: reject or ask for clarification, do not approve.',

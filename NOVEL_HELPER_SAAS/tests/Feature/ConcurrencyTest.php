@@ -89,19 +89,22 @@ class ConcurrencyTest extends TestCase
         return array_values(array_filter($out, fn ($r) => isset($r['error'])));
     }
 
-    public function test_parallel_approvals_of_one_order_create_exactly_one_settlement_and_grant(): void
+    public function test_parallel_manual_approvals_commit_one_decision_grant_and_audit(): void
     {
-        $admins = User::factory()->count(3)->admin()->create();
+        $admins = User::factory()->count(3)->admin()->withMfa()->create();
         $u = User::factory()->create();
         $o = app(PaymentService::class)->createOrder($u, 'test-bank-idr', str_repeat('r', 32));
+        app(PaymentService::class)->claim($u, $o);
         $jobs = [];
         for ($i = 0; $i < self::WORKERS; $i++) {
-            $jobs[] = ['approve', ['actor' => $admins[$i % 3]->id, 'order' => $o->id, 'settlement' => ['bank_reference' => 'RACE-'.($i % 2), 'amount' => '1000', 'currency' => 'IDR', 'received_at' => now()->subMinute()->toDateTimeString(), 'account_checked' => true]]];
+            $jobs[] = ['manual', ['actor' => $admins[$i % 3]->id, 'order' => $o->id]];
         }
         $out = $this->race($jobs);
         $this->assertSame([], $this->errors($out), json_encode($out));
         $this->assertSame(1, collect($out)->where('result', 'changed')->count(), json_encode($out));
-        $this->assertSame(1, Settlement::count());
+        $this->assertSame(0, Settlement::count());
+        $this->assertSame(Order::MANUAL_APPROVAL, $o->fresh()->approval_mode);
+        $this->assertSame(self::WORKERS - 1, collect($out)->where('result', 'noop')->count());
         $this->assertSame(1, AccessGrant::count());
         $this->assertSame(Order::APPROVED, $o->fresh()->status);
         $this->assertSame(1, AuditLog::where('action', 'payment.approve')->count());
@@ -158,12 +161,13 @@ class ConcurrencyTest extends TestCase
 
     public function test_approval_racing_a_suspend_never_leaves_a_suspended_premium(): void
     {
-        $admin = User::factory()->admin()->create();
+        $admin = User::factory()->admin()->withMfa()->create();
         $admin2 = User::factory()->admin()->create();
         $u = User::factory()->create();
         $o = app(PaymentService::class)->createOrder($u, 'test-bank-idr', str_repeat('q', 32));
+        app(PaymentService::class)->claim($u, $o);
         $out = $this->race([
-            ['approve', ['actor' => $admin->id, 'order' => $o->id, 'settlement' => ['bank_reference' => 'RACE-S', 'amount' => '1000', 'currency' => 'IDR', 'received_at' => now()->subMinute()->toDateTimeString(), 'account_checked' => true]]],
+            ['manual', ['actor' => $admin->id, 'order' => $o->id]],
             ['suspend', ['actor' => $admin2->id, 'target' => $u->id]],
         ]);
         $this->assertSame([], $this->errors($out), json_encode($out));

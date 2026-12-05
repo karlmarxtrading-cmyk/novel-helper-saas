@@ -21,6 +21,7 @@ return [
     'not_found' => 'Tidak ditemukan.',
     'settlement_not_verified' => 'Centang konfirmasi bahwa mutasi rekening sudah diperiksa.',
     'settlement_reference_required' => 'ID transaksi mutasi bank wajib diisi.',
+    'claim_required' => 'Pelanggan belum melaporkan pembayaran untuk permintaan ini.',
     'order_not_open' => 'Order ini tidak lagi terbuka.',
     'customer_missing' => 'Akun pelanggan tidak ada.',
     'customer_suspended' => 'Akun pelanggan sedang suspended: tolak atau minta klarifikasi, jangan setujui.',

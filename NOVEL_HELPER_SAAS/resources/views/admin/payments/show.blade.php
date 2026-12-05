@@ -18,23 +18,23 @@
 @if($order->settlement)
 <section class="card"><h2>Settlement</h2>
     <p>{{ $order->settlement->bank_reference }} · {{ \App\Billing\Money::format($order->settlement->amount_minor, $order->settlement->currency, $order->currency_scale) }} · {{ $order->settlement->received_at->utc()->format('Y-m-d H:i') }} UTC</p>
-    @if($order->grant)<p>Grant #{{ $order->grant->id }}: {{ $order->grant->starts_at->utc()->format('Y-m-d H:i') }} → {{ $order->grant->ends_at->utc()->format('Y-m-d H:i') }} ({{ $order->grant->displayStatus() }})</p>@endif
+</section>
+@endif
+@if($order->grant)
+<section class="card">
+    @if($order->approval_mode === \App\Models\Order::MANUAL_APPROVAL)
+        <p>{{ __('business.manualDecision') }} · {{ $order->decided_at?->utc()->format('Y-m-d H:i') }} UTC</p>
+    @endif
+    <p>Grant #{{ $order->grant->id }}: {{ $order->grant->starts_at->utc()->format('Y-m-d H:i') }} → {{ $order->grant->ends_at->utc()->format('Y-m-d H:i') }} ({{ $order->grant->displayStatus() }})</p>
 </section>
 @endif
 @if($order->isOpen())
+@if($order->canApproveManually() && $order->user?->isActive() && $order->user_id !== auth()->id())
 <section class="card">
-    <h2>{{ __(!empty($order->snapshot['synthetic']) ? 'Simulasikan pencocokan transaksi' : 'Setujui — hanya setelah dana benar-benar masuk') }}</h2>
-    <p class="notice warn">{{ __(!empty($order->snapshot['synthetic']) ? 'Cocokkan catatan simulasi dengan nominal pesanan. Rekening simulasi tidak dapat menerima dana.' : 'Screenshot, WhatsApp atau klik “Saya sudah bayar” BUKAN bukti. Buka mutasi rekening tujuan di atas dan cocokkan nominal, mata uang, dan identitas transaksi.') }}</p>
-    <form method="POST" action="{{ route('admin.payments.approve', $order) }}">@csrf
-        <label for="bank_reference">{{ __('ID transaksi pada mutasi bank') }}</label><input id="bank_reference" name="bank_reference" required>
-        <label for="amount">{{ __('Nominal diterima') }} ({{ $order->currency }}, {{ __('contoh') }} {{ $order->currency_scale ? number_format($order->amount_minor / (10 ** $order->currency_scale), $order->currency_scale, '.', '') : $order->amount_minor }})</label><input id="amount" name="amount" required inputmode="decimal">
-        <label for="currency">{{ __('Mata uang diterima') }}</label><input id="currency" name="currency" required maxlength="3" value="">
-        <label for="received_at">{{ __('Waktu dana masuk (UTC)') }}</label><input id="received_at" name="received_at" type="datetime-local" required>
-        <label for="note">{{ __('Catatan (opsional)') }}</label><input id="note" name="note">
-        <label class="radio"><input type="checkbox" name="account_checked" value="1" required> {{ __(!empty($order->snapshot['synthetic']) ? 'Saya telah mencocokkan transaksi sintetis untuk pesanan ini.' : 'Saya telah memeriksa mutasi rekening :a (:r) dan dana tersebut benar-benar masuk.', ['a' => $order->account_number, 'r' => $order->recipient_name]) }}</label>
-        <button class="btn" type="submit">{{ __('Setujui') }}</button>
-    </form>
+    <p>{{ __('business.manualNotice') }}</p>
+    @include('admin.payments.approve')
 </section>
+@endif
 <section class="card grid2">
     <form method="POST" action="{{ route('admin.payments.clarify', $order) }}">@csrf
         <h2>{{ __('Minta klarifikasi') }}</h2><label for="clarify_reason">{{ __('Pesan untuk pelanggan') }}</label><textarea id="clarify_reason" name="reason" required minlength="5"></textarea>

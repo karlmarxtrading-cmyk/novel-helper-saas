@@ -1,7 +1,6 @@
 # Panduan build, deploy dan rollback — Laravel Cloud
 
-> Status: **belum pernah dideploy**. Staging dan produksi memerlukan izin eksplisit Owner.
-> Dokumen ini menjelaskan cara melakukannya. Dokumen ini bukan bukti bahwa deploy sudah dilakukan.
+Untuk kandidat **Premium satu klik 5 Desember 2026**, gunakan `docs/DEPLOY_ROLLBACK_SATU_KLIK.md`. Bagian berikut menyimpan panduan instalasi awal dari 3 Desember.
 
 ## 1. Bentuk aplikasi
 

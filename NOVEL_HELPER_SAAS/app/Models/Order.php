@@ -15,6 +15,14 @@ class Order extends Model
     public const REJECTED = 'rejected';
     public const CANCELLED = 'cancelled';
 
+    public const MANUAL_APPROVAL = 'manual_staff_attestation';
+    public const BANK_SETTLEMENT = 'bank_settlement_verified';
+
+    public function canApproveManually(): bool
+    {
+        return $this->claimed_at !== null && in_array($this->status, [self::PENDING, self::CLARIFICATION], true);
+    }
+
     /** States in which an order is still open (one open order per customer). */
     public const OPEN = [self::AWAITING, self::PENDING, self::CLARIFICATION];
 

@@ -7,7 +7,9 @@ The Novel Helper 3.1.0 editor, delivered behind a Laravel portal.
 - Admin and Owner work in a single panel.
 - Manuscripts stay on the device (IndexedDB) and are never sent to the server.
 
-Status: CODE_READY · ARTIFACT_READY · STAGING_VERIFIED: NOT_RUN · PAID_LAUNCH: **HOLD**
+## Premium satu klik · 5 Desember 2026
+
+Klik **Setujui** dari antrean atau detail order untuk memberi Premium setelah pemeriksaan manual oleh staf. Sesi Admin/Owner yang sudah melewati MFA dapat langsung digunakan. Lihat `docs/PANDUAN_OPERATOR.md`, `docs/DEPLOY_ROLLBACK_SATU_KLIK.md` serta matriks QA01–QA34 di `docs/PREMIUM_SATU_KLIK_34.csv`. Bukti pengujian untuk versi ini berada di direktori `BUKTI/` pada akar ZIP. Dokumen 3 Desember dan `CHECKPOINT.json` di bawah mencatat versi terdahulu.
 
 | Read this | For |
 |---|---|
@@ -33,7 +35,7 @@ php artisan serve
 ## Tests
 
 ```bash
-php artisan test                                   # 60 PHP tests (SQLite); CI runs them on MySQL 8.4
+php artisan test                                   # Portal, otorisasi, pembayaran dan konkurensi
 cd studio-source && npm run typecheck && npm test  # editor unit tests
 cd tests/Browser && npm ci && npx playwright test  # browser journey on the real app
 ```
